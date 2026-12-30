@@ -379,7 +379,7 @@
       }
     },
     "link": {
-      "$description": "A link: a faint cool slate-indigo (OKLCH hue 281, chroma.08–.10), the one hue the chrome keeps. AA on every surface in both themes (light 4.8–5.5:1, dark 4.5–6.1:1); against body text 3.06:1 in light and 2.64:1 in dark — 3:1 in dark would break AA on the raised and tinted surfaces, so dark is set as far from body text as AA allows; 30° and a chroma step from `--tone-info-fg` (hue 251), far from success (161). Underlined on hover and focus",
+      "$description": "A link: a faint cool slate-indigo (OKLCH hue 281, chroma .08–.10), the one hue the chrome keeps. AA on every surface in both themes (light 4.8–5.5:1, dark 4.5–6.1:1); against body text 3.06:1 in light and 2.64:1 in dark — 3:1 in dark would break AA on the raised and tinted surfaces, so dark is set as far from body text as AA allows; 30° and a chroma step from `--tone-info-fg` (hue 251), far from success (161). Underlined on hover and focus",
       "$value": "{color.indigo.53}",
       "$extensions": {
         "dev.iluisa": {
@@ -748,9 +748,9 @@
               "color": {
                 "colorSpace": "srgb",
                 "components": [
-                  0,
-                  0,
-                  0
+                  0.0,
+                  0.0,
+                  0.0
                 ],
                 "alpha": 0.251,
                 "hex": "#000000"
@@ -776,9 +776,9 @@
               "color": {
                 "colorSpace": "srgb",
                 "components": [
-                  0,
-                  0,
-                  0
+                  0.0,
+                  0.0,
+                  0.0
                 ],
                 "alpha": 0.349,
                 "hex": "#000000"
@@ -872,9 +872,9 @@
               "color": {
                 "colorSpace": "srgb",
                 "components": [
-                  0,
-                  0,
-                  0
+                  0.0,
+                  0.0,
+                  0.0
                 ],
                 "alpha": 0.302,
                 "hex": "#000000"
@@ -900,9 +900,9 @@
               "color": {
                 "colorSpace": "srgb",
                 "components": [
-                  0,
-                  0,
-                  0
+                  0.0,
+                  0.0,
+                  0.0
                 ],
                 "alpha": 0.4,
                 "hex": "#000000"
@@ -1167,7 +1167,7 @@
   },
   "chart": {
     "1": {
-      "$description": "Blue",
+      "$description": "blue",
       "$value": "{color.blue.55}",
       "$extensions": {
         "dev.iluisa": {
@@ -1177,7 +1177,7 @@
       }
     },
     "2": {
-      "$description": "Orange",
+      "$description": "orange",
       "$value": "{color.red.58}",
       "$extensions": {
         "dev.iluisa": {
@@ -1187,7 +1187,7 @@
       }
     },
     "3": {
-      "$description": "Teal",
+      "$description": "teal",
       "$value": "{color.green.56}",
       "$extensions": {
         "dev.iluisa": {
@@ -1197,7 +1197,7 @@
       }
     },
     "4": {
-      "$description": "Violet",
+      "$description": "violet",
       "$value": "{color.violet.52}",
       "$extensions": {
         "dev.iluisa": {
@@ -1207,7 +1207,7 @@
       }
     },
     "5": {
-      "$description": "Magenta",
+      "$description": "magenta",
       "$value": "{color.red.58a}",
       "$extensions": {
         "dev.iluisa": {
@@ -1217,7 +1217,7 @@
       }
     },
     "6": {
-      "$description": "Ochre",
+      "$description": "ochre",
       "$value": "{color.amber.56}",
       "$extensions": {
         "dev.iluisa": {
@@ -1227,7 +1227,7 @@
       }
     },
     "7": {
-      "$description": "Cyan",
+      "$description": "cyan",
       "$value": "{color.cyan.54}",
       "$extensions": {
         "dev.iluisa": {
@@ -1237,7 +1237,7 @@
       }
     },
     "8": {
-      "$description": "Green",
+      "$description": "green",
       "$value": "{color.lime.54}",
       "$extensions": {
         "dev.iluisa": {

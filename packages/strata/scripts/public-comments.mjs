@@ -10,7 +10,7 @@ import ts from 'typescript';
 /** Words that mark history rather than behaviour. */
 export const INTERNAL = new RegExp([
   String.raw`@history`,
-  String.raw`(?<![\\w\\`"'T:-])20\\d\\d-\\d\\d-\\d\\d(?![\\dT])`,
+  String.raw`(?<![\w\`"'T:-])20\d\d-\d\d-\d\d(?![\dT])`,
 ].join('|'));
 
 /**

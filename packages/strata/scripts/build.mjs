@@ -3,7 +3,7 @@
  * Build @iluisa/strata: tsc, per-module ESM +.d.ts into dist/, then make the
  * output loadable by Node as well as by a bundler.
  *
- *   1. `tsc -p tsconfig.json` (no bundler; one.js and one.d.ts per module).
+ *   1. `tsc -p tsconfig.json` (no bundler; one .js and one .d.ts per module).
  *   2. Relative specifiers get their extension (`./Button` → `./Button.js`,
  *      `./charts` → `./charts/index.js`): Node's ESM loader does not guess, and
  *      vitest loads a dependency with Node.
