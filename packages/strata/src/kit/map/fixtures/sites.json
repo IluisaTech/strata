@@ -1,0 +1,128 @@
+[
+ {
+  "id": "s1",
+  "label": "Site 1",
+  "name": "Site 1: healthy, 1 unit",
+  "lat": 36.4,
+  "lon": -99.6,
+  "weight": 1,
+  "state": "healthy"
+ },
+ {
+  "id": "s2",
+  "label": "Site 2",
+  "name": "Site 2: healthy, 8 units",
+  "lat": 40.1,
+  "lon": -94.3,
+  "weight": 8,
+  "state": "healthy"
+ },
+ {
+  "id": "s3",
+  "label": "Site 3",
+  "name": "Site 3: degraded, 15 units",
+  "lat": 38.3,
+  "lon": -98.69999999999999,
+  "weight": 15,
+  "state": "degraded"
+ },
+ {
+  "id": "s4",
+  "label": "Site 4",
+  "name": "Site 4: healthy, 22 units",
+  "lat": 36.5,
+  "lon": -93.39999999999999,
+  "weight": 22,
+  "state": "healthy"
+ },
+ {
+  "id": "s5",
+  "label": "Site 5",
+  "name": "Site 5: not reporting, 6 units",
+  "lat": 40.199999999999996,
+  "lon": -97.8,
+  "weight": 6,
+  "state": "not-reporting"
+ },
+ {
+  "id": "s6",
+  "label": "Site 6",
+  "name": "Site 6: healthy, 13 units",
+  "lat": 38.4,
+  "lon": -92.5,
+  "weight": 13,
+  "state": "healthy"
+ },
+ {
+  "id": "s7",
+  "label": "Site 7",
+  "name": "Site 7: failed, 20 units",
+  "lat": 36.6,
+  "lon": -96.89999999999999,
+  "weight": 20,
+  "state": "failed"
+ },
+ {
+  "id": "s8",
+  "label": "Site 8",
+  "name": "Site 8: healthy, 4 units",
+  "lat": 40.3,
+  "lon": -91.6,
+  "weight": 4,
+  "state": "healthy"
+ },
+ {
+  "id": "s9",
+  "label": "Site 9",
+  "name": "Site 9: healthy, 11 units",
+  "lat": 38.5,
+  "lon": -96,
+  "weight": 11,
+  "state": "healthy"
+ },
+ {
+  "id": "s10",
+  "label": "Site 10",
+  "name": "Site 10: healthy, 18 units",
+  "lat": 36.699999999999996,
+  "lon": -90.69999999999999,
+  "weight": 18,
+  "state": "healthy"
+ },
+ {
+  "id": "s11",
+  "label": "Site 11",
+  "name": "Site 11: degraded, 2 units",
+  "lat": 40.4,
+  "lon": -95.1,
+  "weight": 2,
+  "state": "degraded"
+ },
+ {
+  "id": "s12",
+  "label": "Site 12",
+  "name": "Site 12: healthy, 9 units",
+  "lat": 38.6,
+  "lon": -99.5,
+  "weight": 9,
+  "state": "healthy"
+ },
+ {
+  "id": "s13",
+  "label": "Site 13",
+  "name": "Site 13: healthy, 4 units, no location",
+  "lat": null,
+  "lon": null,
+  "weight": 4,
+  "state": "healthy"
+ },
+ {
+  "id": "s14",
+  "label": "Site 14",
+  "name": "Site 14: degraded, 2 units, no location",
+  "lat": null,
+  "lon": null,
+  "weight": 2,
+  "state": "degraded"
+ }
+]

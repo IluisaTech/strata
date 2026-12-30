@@ -1,0 +1,11 @@
+Strata (@iluisa/strata)
+Copyright 2026 Iluisa
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The Iluisa name, logo and brand assets are not licensed under the Apache
+License; see section 6 of the License (Trademarks).
+
+assets/basemap-world.pmtiles is built from Natural Earth (public domain),
+https://www.naturalearthdata.com/, v5.1.2, by
+src/kit/map/fixtures/make-world-basemap.mjs.

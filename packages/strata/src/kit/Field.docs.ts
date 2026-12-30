@@ -1,0 +1,48 @@
+import type { ComponentDoc } from './docs/types';
+
+export const doc: ComponentDoc = {
+  entry: 'Form family',
+  components: ['Field', 'Input', 'Select', 'Textarea', 'TextField', 'Checkbox', 'Radio', 'Switch', 'FileInput', 'FormSection', 'RadioGroup'],
+  summary: 'One label, help and error layout (`Field`) over the form controls: `Input`, `Textarea`, `Checkbox`, `Radio`, `Switch` and `FileInput` are the platform\'s own; `Select` is the kit\'s own picker over a hidden real `<select>`, so it never opens the operating system\'s popup. `TextField` is `Field` and `Input` in one element for the common case.',
+  variants: [
+    { name: 'Field help / error', use: 'One line of help, or the field\'s own failure sentence, which replaces the help while set.' },
+    { name: 'Field hideLabel / TextField hideLabel', use: 'A search box or message box whose placeholder and surroundings name it: the label stays a real label, visually hidden.' },
+    { name: 'Field htmlFor', use: 'Only for a composite picker that cannot take the generated id.' },
+    { name: 'Input prefix / suffix', use: 'A leading glyph; a trailing glyph or control (a ghost `Button size="icon-sm"`), with the input padded to make room.' },
+    { name: 'Textarea autosize', use: 'Grows with its text up to `maxRows`, then scrolls (chat composers, comments).' },
+    { name: 'Input compact', use: 'A 28px field with small text in an inline row of small actions, beside a `Select compact`.' },
+    { name: 'Select compact', use: 'A 28px select in a row of small actions; `containerClassName="w-auto"` sizes it to its longest option.' },
+    { name: 'Select placeholder', use: 'Faint text while nothing is chosen; with `required`, submitting without a choice shows the field\'s error.' },
+    { name: 'Select <optgroup>', use: 'Options under headers (regions by continent); a disabled `<option>` stays listed but cannot be chosen.' },
+    { name: 'Select native', use: 'The platform\'s own picker, for an app that wants it; `multiple` and `size` always draw it.' },
+    { name: 'Checkbox', use: 'A value you will submit; `indeterminate` for a select-all box when some rows are chosen.' },
+    { name: 'Checkbox aria-label (no label)', use: 'A row\'s select box in a table, whose label is the row.' },
+    { name: 'Switch', use: 'A setting that takes effect as you change it.' },
+    { name: 'Radio', use: 'One of a set inside a `FormSection` whose title names the group; the section gives its radios one group name, unique on the page. Pass `name` only to split a section into several groups.' },
+    { name: 'RadioGroup', use: 'Radios under one field label outside a `FormSection` (a choice inside a section whose heading is already louder than a legend): a `fieldset` whose legend is drawn as a `Field` label, naming its radios as one group, with one line of help or one error.' },
+    { name: 'FormSection', use: 'A titled group of fields in a long form: a 14px semibold legend over 13px labels, with a rule between consecutive sections.' },
+    { name: 'FileInput', use: 'A file handed to the product, with a preview of what was chosen and an optional remove control.' },
+  ],
+  states: ['default', 'Select open (the list grows from the trigger at the float elevation)', 'disabled (neutral fill, faint ink)', 'invalid (danger border, error sentence)', 'required (asterisk and the required attribute)', 'checked', 'indeterminate', 'disabled and checked (60% fill, tick kept)', 'FileInput empty / previewing / focus-within'],
+  do: [
+    'Wrap every control in a `Field` (or use `TextField`) so the label is a real label.',
+    'Pass the failure sentence to `error`; it is said once, under the field.',
+    'Use `Checkbox` for a value you submit and `Switch` for one that applies immediately.',
+    'Write labels in sentence case: "Display name", "Allowed origins".',
+  ],
+  dont: [
+    'Use a native `<select>` or checkbox in a screen; `Select native` is the opt-in for the platform picker.',
+    'Put the help text inside the label; it would be read on every focus.',
+    'Use `Select` for an entity out of many; that is `SearchSelect`.',
+    'Draw your own line of red text under a field.',
+  ],
+  a11y: [
+    '`Field` renders a `<label for>` bound to the control by a generated id, and points the control\'s `aria-describedby` at the help or error line.',
+    'With `error`, the control gets `aria-invalid` and the sentence is `role="alert"`, so it is announced; `required` sets the native attribute and the asterisk is `aria-hidden`.',
+    '`Checkbox` and `Radio` keep the native input (visually restyled, not `sr-only`), so keyboard and screen-reader behaviour are the platform\'s; a `Checkbox` without a visible label requires `aria-label` at the type level.',
+    '`Switch` is a button with `role="switch"` and `aria-checked`, labelled by its `<label>` and described by its help. Off is an outlined track with a muted knob, so its edge and knob stand 3:1 against the surface in both themes; on fills with the accent.',
+    '`Select` is the WAI-ARIA select-only combobox: a `role="combobox"` button named by the field label, showing its value, with focus kept on it while the list is open (`aria-activedescendant`). Enter, Space, Up or Down open it at the chosen option, which is scrolled into view; Up and Down move over enabled options, Home and End jump, PageUp and PageDown move a page, typing jumps to the next option starting with those letters, Enter or Space picks, Tab picks and moves on, and Escape closes. `<optgroup>`s are `role="group"`s named by their headers. A press on the label focuses it without opening it.',
+    '`Select` keeps a real `<select>` underneath, hidden from people and assistive technology: it carries `name` into a form submit, follows `form.reset()`, and its `required` check shows as the field\'s error (focus moves to the trigger) instead of the browser\'s bubble. `onChange` gets a real `change` event, and `ref` is that element.',
+    '`FileInput` is one real `<input type="file">` stretched over the well: one tab stop, named by the field label; the preview is `aria-hidden`.',
+  ],
+};

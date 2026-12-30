@@ -1,0 +1,124 @@
+/* Table styles: one look for every table the kit draws, the `DataTable`
+   (`.dt`) and the tables in Markdown and the Markdown editor (`.strata-prose`).
+   The choices are `data-table-*` attributes (`tableStyleAttrs`, `tableStyle.ts`)
+   on the table's frame or on the prose root:
+
+   - `data-table-rules`: `grid` adds a line between columns; `none` keeps only
+     the header's line. Unset, a hairline under each row.
+   - `data-table-striped`: a quiet fill on every other body row.
+   - `data-table-density`: `compact` (32 px rows) or `comfortable` (44 px).
+     Unset, 36 px.
+   - `data-table-header="tinted"`: the header row on a faint band.
+
+   The fills are washes of the ink (`--fg`), not surface steps: a wash reads on
+   any surface in both themes, where `--bg-sunken` on a dark panel is the
+   panel's own colour. They are drawn as a background image, so a cell that
+   must stay opaque (the sticky header and the sticky first column, on
+   `--table-bg`) keeps its fill under the wash. */
+
+.dt, .strata-prose {
+  --strata-table-rule: var(--edge);
+  --strata-table-stripe: color-mix(in srgb, var(--fg) 3%, transparent);
+  --strata-table-head: color-mix(in srgb, var(--fg) 4%, transparent);
+  --strata-table-hover: color-mix(in srgb, var(--fg) 5%, transparent);
+  --strata-table-selected: color-mix(in srgb, var(--fg) 7%, transparent);
+}
+
+/* The lines. In light the kit's edge. In dark an ink wash instead: the edge
+   is 1.22:1 on a panel and 1.12:1 on a raised surface (a dialog), where a
+   table's lines all but vanish; the wash is about 1.3:1 on every surface. */
+.dark :is(.dt, .strata-prose) {
+  --strata-table-rule: var(--edge);
+  --strata-table-stripe: color-mix(in srgb, var(--fg) 4%, transparent);
+}
+.dt > .table-scroll > table > :is(thead, tbody, tfoot) > tr,
+.dt > table > :is(thead, tbody, tfoot) > tr,
+.strata-prose .strata-markdown__table > table > :is(thead, tbody) > tr {
+  border-color: var(--strata-table-rule);
+}
+.dark .strata-prose .strata-markdown__table { border-color: var(--strata-table-rule); }
+
+/* Numbers in a document's table line up: tabular figures, as DataTable's right-aligned columns. */
+.strata-prose .strata-markdown__table td { font-variant-numeric: tabular-nums; }
+
+/* Row hover and the selected row (DataTable). */
+.dt[data-table-frame] > .table-scroll > table > tbody > tr[data-row-clickable]:hover > td {
+  background-image: linear-gradient(var(--strata-table-hover), var(--strata-table-hover));
+}
+.dt[data-table-frame] > .table-scroll > table > tbody > tr[data-row-selected] > td {
+  background-image: linear-gradient(var(--strata-table-selected), var(--strata-table-selected));
+}
+@media (forced-colors: active) {
+  .dt[data-table-frame] > .table-scroll > table > tbody > tr[data-row-selected] > td,
+  .dt[data-table-frame] > .table-scroll > table > tbody > tr[data-row-selected] > td * {
+    forced-color-adjust: none;
+    background-image: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}
+/* A staged edit (`EDITED_ROW_MARK`): a tint and a corner mark. The words ("Edited") are the caller's. */
+.strata-edited {
+  background-color: var(--tone-violet-bg);
+  background-image: linear-gradient(225deg, var(--tone-violet-fg) 0 6px, transparent 6px);
+  background-repeat: no-repeat;
+}
+/* A table row: the whole row is tinted, and the mark sits on the row's last cell. */
+.dt[data-table-frame] > .table-scroll > table > tbody > tr[data-edited] > td { background-image: linear-gradient(var(--tone-violet-bg), var(--tone-violet-bg)); }
+.dt[data-table-frame] > .table-scroll > table > tbody > tr[data-edited] > td:last-child { background-image: linear-gradient(225deg, var(--tone-violet-fg) 0 6px, transparent 6px), linear-gradient(var(--tone-violet-bg), var(--tone-violet-bg)); background-repeat: no-repeat, repeat; }
+@media (forced-colors: active) {
+  .strata-edited { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 0h6v6z' fill='%23808080'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: top right; }
+  .dt[data-table-frame] > .table-scroll > table > tbody > tr[data-edited] > td:last-child { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 0h6v6z' fill='%23808080'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: top right; }
+}
+/* A button row's focus ring sits inside the row, so it never covers the rows around it. */
+.dt[data-table-frame] > .table-scroll > table > tbody > tr[role="button"]:focus { outline: none; }
+.dt[data-table-frame] > .table-scroll > table > tbody > tr[role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* The sticky first cell stays on the table's own surface; the wash lies over it. */
+.dt[data-table-frame] > .table-scroll[data-sticky-first] > table > tbody > tr:is([data-row-clickable]:hover, [data-row-selected]) > td:first-child {
+  background-color: var(--table-bg);
+}
+
+/* grid: a line after every cell but the last, so the sticky first column carries its own. */
+.dt[data-table-rules="grid"] > .table-scroll > table > :is(thead, tbody, tfoot) > tr > :is(th, td):not(:last-child),
+.dt[data-table-rules="grid"] > table > :is(thead, tbody, tfoot) > tr > :is(th, td):not(:last-child),
+.strata-prose[data-table-rules="grid"] .strata-markdown__table > table > :is(thead, tbody) > tr > :is(th, td):not(:last-child) {
+  border-right: 1px solid var(--strata-table-rule);
+}
+
+/* none: the body rows lose their lines; the header keeps its own. */
+.dt[data-table-rules="none"] > .table-scroll > table > tbody > tr,
+.dt[data-table-rules="none"] > table > tbody > tr,
+.strata-prose[data-table-rules="none"] .strata-markdown__table > table > :is(thead, tbody) > tr:not(:has(> th)) {
+  border-bottom-color: transparent;
+}
+/* The editor's header row sits in the body (no thead): its line stays. */
+.strata-prose[data-table-rules="none"] .strata-markdown__table > table > :is(thead, tbody) > tr:has(> th) {
+  border-bottom-color: var(--strata-table-rule);
+}
+
+/* striped: every other body row, counted from the first body row in both the renderer (thead) and the editor (a header row in the body). */
+.dt[data-table-striped] > .table-scroll > table > tbody > tr:nth-child(even) > td,
+.strata-prose[data-table-striped] .strata-markdown__table > table > :is(thead, tbody) > tr:nth-child(even of :not(:has(> th))) > td {
+  background-image: linear-gradient(var(--strata-table-stripe), var(--strata-table-stripe));
+}
+
+/* tinted header */
+.dt[data-table-header="tinted"] > .table-scroll > table > thead > tr > th,
+.dt[data-table-header="tinted"] > table > thead > tr > th,
+.strata-prose[data-table-header="tinted"] .strata-markdown__table > table > :is(thead, tbody) > tr > th {
+  background-image: linear-gradient(var(--strata-table-head), var(--strata-table-head));
+  color: var(--fg);
+}
+
+/* density: compact 32 px, comfortable 44 px (default 36 px). */
+.dt[data-table-density="comfortable"] > .table-scroll > table > :is(thead, tbody, tfoot) > tr > :is(th, td),
+.dt[data-table-density="comfortable"] > table > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+  height: 2.75rem;
+}
+.strata-prose[data-table-density="compact"] .strata-markdown__table > table > :is(thead, tbody) > tr > :is(th, td) {
+  height: 2rem; padding-top: .25rem; padding-bottom: .25rem;
+}
+.strata-prose[data-table-density="comfortable"] .strata-markdown__table > table > :is(thead, tbody) > tr > :is(th, td) {
+  height: 2.75rem; padding-top: .75rem; padding-bottom: .75rem;
+}
+.strata-prose[data-table-density="comfortable"] .strata-markdown__table > table > :is(thead, tbody) > tr > th { padding-top: 1px; padding-bottom: 1px; }

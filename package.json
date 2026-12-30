@@ -1,0 +1,20 @@
+{
+  "name": "strata-monorepo",
+  "private": true,
+  "description": "Strata, the Iluisa design pack: tokens, kit, rails (packages/strata) and the showcase site (site/).",
+  "workspaces": [
+    "packages/strata",
+    "site"
+  ],
+  "scripts": {
+    "build": "npm run build -w @iluisa/strata",
+    "test": "npm test -w @iluisa/strata",
+    "typecheck": "npm run typecheck -w @iluisa/strata",
+    "pack:strata": "npm pack -w @iluisa/strata",
+    "llms": "npm run llms -w @iluisa/strata",
+    "lint": "npm run lint -w @iluisa/strata-site"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

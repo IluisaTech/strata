@@ -1,0 +1,5 @@
+/* A project's own CSS, read by strata/known-classes (`css` option). `.billing-ghost` is only named in this comment. */
+.billing-card { padding: var(--space-4); }
+@media (min-width: 40.5rem) {
+  .billing-card--wide { grid-column: 1 / -1; }
+}

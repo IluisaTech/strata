@@ -1,0 +1,140 @@
+/*
+ * The kit's motion system, the sheet half (`motion.ts` is the script half).
+ *
+ * Every entrance in the kit is one of these, named by `data-motion` on the
+ * element that arrives, on the motion tokens: an anchored surface grows from
+ * its trigger (`pop`, the origin set by the component as `--strata-origin`);
+ * a modal container rises a few pixels over its scrim (`dialog`, `scrim`);
+ * the command palette drops from the top (`palette`); something with
+ * gravity lands on the emphasis curve (`alert`, `gravity`, `settle`);
+ * content that replaces a placeholder or opens below a heading fades in
+ * (`swap`, `reveal`); a list on its first reveal arrives in order
+ * (`data-motion-stagger`, capped at eight rows). Each animation fills
+ * `backwards` only, so the settled frame is the element's own style: a held
+ * transform would make a fixed submenu inside it place itself against the
+ * panel instead of the window.
+ *
+ * Exits are not here: they are the ghosts in `motion.ts`.
+ *
+ * Elevation is here too, by level (`data-elevation`): `float` for a surface
+ * anchored to a control, `notice` for a toast, `raised` for a modal
+ * container. The page itself stays flat.
+ */
+
+[data-elevation="float"] { box-shadow: var(--shadow-float); }
+[data-elevation="notice"] { box-shadow: var(--shadow-notice); }
+[data-elevation="raised"] { box-shadow: var(--shadow-raised); }
+
+@keyframes strata-fade { from { opacity: 0; } }
+@keyframes strata-pop { from { opacity: 0; transform: scale(.97); } }
+@keyframes strata-fly { from { opacity: 0; transform: translateX(-4px); } }
+@keyframes strata-hint { from { opacity: 0; transform: translateY(2px); } }
+@keyframes strata-dialog { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+@keyframes strata-palette { from { opacity: 0; transform: translateY(-8px) scale(.985); } }
+@keyframes strata-rise { from { opacity: 0; transform: translateY(4px); } }
+@keyframes strata-reveal { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes strata-alert { from { opacity: 0; transform: translateY(-6px); } }
+/* A destructive confirm's warning: read at full contrast from the first frame; its danger tint draws in
+   from nothing as the dialog lands, so the weight is the colour arriving, not the words. */
+@keyframes strata-gravity { from { background-color: transparent; } }
+@keyframes strata-settle {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tone-success-fg) 45%, transparent); }
+  to { box-shadow: 0 0 0 6px color-mix(in srgb, var(--tone-success-fg) 0%, transparent); }
+}
+
+/* The row that was highlighted when a menu closed stays lit in its exit picture (`motion.ts`). */
+[data-motion-ghost] [data-ghost-lit] { background-color: var(--bg-sunken); }
+
+/* An anchored surface: a menu, a submenu, a context menu, a popover, a listbox. */
+[data-motion="pop"] {
+  transform-origin: var(--strata-origin, top left);
+  animation: strata-pop var(--duration-quick) var(--ease-enter) backwards;
+}
+/* A menu opened from the side rail slides out of the rail. */
+[data-motion="fly"] { animation: strata-fly var(--duration-quick) var(--ease-enter) backwards; }
+/* A tooltip: a short fade with a two-pixel lift. */
+[data-motion="hint"] { animation: strata-hint var(--duration-quick) var(--ease-enter) backwards; }
+
+/* A modal container and its scrim. */
+[data-motion="scrim"] { animation: strata-fade var(--duration-standard) var(--ease-enter) backwards; }
+[data-motion="dialog"] { animation: strata-dialog var(--duration-standard) var(--ease-enter) backwards; }
+[data-motion="palette"] {
+  transform-origin: top center;
+  animation: strata-palette var(--duration-standard) var(--ease-enter) backwards;
+}
+
+/* Gravity: an error arriving, a destructive confirm's warning, a success. */
+[data-motion="alert"] { animation: strata-alert var(--duration-deliberate) var(--ease-emphasis) backwards; }
+[data-motion="alert-quiet"] { animation: strata-fade var(--duration-standard) var(--ease-enter) backwards; }
+[data-motion="gravity"] { animation: strata-gravity var(--duration-deliberate) var(--ease-emphasis) backwards; }
+[data-motion="settle"] { animation: strata-settle var(--duration-deliberate) var(--ease-emphasis) 1 backwards; }
+/* A quiet state (empty, nothing matched) is not news: a plain fade. */
+[data-motion="state"] { animation: strata-fade var(--duration-standard) var(--ease-enter) backwards; }
+
+/* Content replacing a placeholder: AsyncRegion's root is `display: contents`,
+   so its children carry the fade. A disclosure's body opening. */
+[data-motion="swap"] > * { animation: strata-fade var(--duration-standard) var(--ease-enter) backwards; }
+[data-motion="reveal"] { animation: strata-reveal var(--duration-standard) var(--ease-enter) backwards; }
+
+/* A list's first reveal: rows in order, 24 ms apart, the ninth on together. */
+[data-motion-stagger] > * { animation: strata-rise var(--duration-standard) var(--ease-enter) backwards; }
+[data-motion-stagger] > :nth-child(2) { animation-delay: 24ms; }
+[data-motion-stagger] > :nth-child(3) { animation-delay: 48ms; }
+[data-motion-stagger] > :nth-child(4) { animation-delay: 72ms; }
+[data-motion-stagger] > :nth-child(5) { animation-delay: 96ms; }
+[data-motion-stagger] > :nth-child(6) { animation-delay: 120ms; }
+[data-motion-stagger] > :nth-child(7) { animation-delay: 144ms; }
+[data-motion-stagger] > :nth-child(n+8) { animation-delay: 168ms; }
+
+/* The moving indicator (`useIndicator`, `motion.ts`): while the one element slides to the new item, that
+   item's own mark is held off, and the labels' ink changes over the same time and curve as the slide. */
+[data-indicator-target="fill"] { background-color: transparent !important; }
+[data-indicator-target="underline"] { border-bottom-color: transparent !important; }
+[data-indicator-moving] > * { transition-duration: var(--duration-standard); transition-timing-function: var(--ease-move); }
+
+/* Smooth state changes, on the tokens: a switch's thumb, a check or radio mark, a bar's value. They are
+   transitions, so first paint never animates; the reduce rules cut them to nothing. */
+[data-motion-thumb] {
+  transition-property: transform, background-color;
+  transition-duration: var(--duration-quick);
+  transition-timing-function: var(--ease-move);
+}
+[data-motion-mark] {
+  transition-property: opacity;
+  transition-duration: var(--duration-quick);
+  transition-timing-function: var(--ease-enter);
+}
+/* No resting scale on an unchecked mark: it would be a computed-style change at rest (the pixel gate's styles
+   channel), for a mark nobody sees. The mark fades in and out. */
+div[data-motion-value] {
+  transition-property: width, left, background-color;
+  transition-duration: var(--duration-standard);
+  transition-timing-function: var(--ease-move);
+}
+
+/* A modal opened inside a surface still arriving (a dialog from a popover, a modal from a modal): a
+   transform on any ancestor makes that ancestor the box a fixed scrim fills, so the scrim would dim only
+   the popover. The arriving surface stops its entrance at once rather than shrink the modal's scrim. */
+:is([data-motion="pop"], [data-motion="fly"], [data-motion="hint"], [data-motion="dialog"], [data-motion="palette"],
+  [data-motion="reveal"], [data-motion="alert"], [data-motion-stagger] > *):has([aria-modal="true"]) { animation: none; }
+
+/* Motion off: the system's setting, or the app's (`setKitMotion('reduce')`,
+   `KitConfig.motion`). The app's twin of the global reduce rule, so the kit's
+   own setting stops the recipes' motion too; a stagger's delay goes with it,
+   since a delayed row would sit invisible for that long. Transitions are cut
+   to zero, not to a hair: a non-zero duration on every element turns each
+   default `transition-property: all` into a transition, `visibility` among
+   them, so a menu shown from `visibility: hidden` stays hidden for a frame and
+   its first row cannot take focus (the reduced-motion keyboard break). */
+:root[data-strata-motion="reduce"] *,
+:root[data-strata-motion="reduce"] *::before,
+:root[data-strata-motion="reduce"] *::after {
+  scroll-behavior: auto !important;
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important;
+}
+:root[data-strata-motion="reduce"] [data-motion-stagger] > * { animation-delay: 0s !important; }
+@media (prefers-reduced-motion: reduce) {
+  [data-motion-stagger] > * { animation-delay: 0s !important; }
+}

@@ -1,0 +1,16 @@
+# Builds the npm tarball and checks it. It publishes nothing: a person downloads
+# the artifact and publishes it with their own two-factor sign-in.
+name: Release
+on: [tag, workflow_dispatch]
+tags: ["strata-v*"]
+
+jobs:
+  package:
+    type: script
+    image: "${ILUISA_REPO_IMAGES}/mcr.microsoft.com/playwright:v1.63.0-noble@sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7"
+    timeout: 30m
+    resources: {cpu: 1350m, memory: 2816Mi}
+    cache: {key: npm-strata-v1, paths: [.cache/npm]}
+    artifacts:
+      paths: ["release/*"]
+    run: sh scripts/release-pack.sh

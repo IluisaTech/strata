@@ -1,0 +1,27 @@
+/* CollapsiblePane: a pane docked beside the content, or a button over it that
+   opens the pane as a drawer (README "8c. Collapsing"). One hairline between
+   content and pane, no box around either. Plain CSS on the tokens; no
+   utility classes. */
+.strata-cpane { display: flex; width: 100%; min-width: 0; min-height: 0; }
+.strata-cpane[data-side="left"] { flex-direction: row-reverse; }
+.strata-cpane__main { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; min-height: 0; }
+.strata-cpane__bar { display: flex; justify-content: flex-end; padding-bottom: var(--space-block); }
+.strata-cpane__bar[data-side="left"] { justify-content: flex-start; }
+.strata-cpane__pane {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  box-shadow: inset 1px 0 0 var(--border-subtle);
+  padding-left: var(--space-block);
+}
+.strata-cpane[data-side="left"] .strata-cpane__pane {
+  box-shadow: inset -1px 0 0 var(--border-subtle);
+  padding-left: 0;
+  padding-right: var(--space-block);
+}
+.strata-cpane__head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 2rem; }
+.strata-cpane__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg-muted); font-size: .8125rem; font-weight: 500; }
+.strata-cpane__body { flex: 1 1 auto; min-height: 0; min-width: 0; overflow: auto; }
+.strata-cpane__main > .strata-cpane__bar + * { min-height: 0; }

@@ -1,0 +1,1504 @@
+{
+  "$description": "Tier 2 — semantic roles: the tokens a component or an app names. W3C Design Tokens Community Group format (Format Module 2025.10). A colour is an alias into the primitives (tier 1, `primitive.tokens.json`) or, where it carries alpha, a DTCG colour object. `scripts/build-tokens.mjs` resolves the aliases, merges the component tier (tier 3, `component.tokens.json`) in the group order given in `$extensions[\"dev.iluisa\"].order`, and emits the CSS variables (light and dark), `tokens.ts`, the Tailwind 3 preset and the v4 `theme.css`; `test/tokens.test.ts` fails when an output is stale or a value moved. Every token names its CSS custom property in `$extensions[\"dev.iluisa\"].css`. `$value` is the light (and theme-invariant) value; a themed token carries its dark value in `$extensions[\"dev.iluisa\"].dark`. Both themes carry the same token names: a token with a dark value is re-declared in `.dark`, and nothing exists only there. Change a value here, run `npm run tokens`, and review the rendered change in both themes.",
+  "surface": {
+    "$type": "color",
+    "$description": "Surfaces — rules, not boxes. The page is paper (`--bg-canvas`) and content sits directly on it; the frame around the paper — rail, app bar, section nav — is one step darker (`--bg-frame`). A surface (`--bg-surface`) is for an input or something that floats; `--bg-sunken` is a table's header band, a row hover, inline code. A list is not a white box on a grey canvas, so a page is not a set of floating rectangles. The neutrals are a faint cool, toward a charcoal, so an app and its public site read as one product.",
+    "frame": {
+      "$description": "The rail, the app bar, the section nav",
+      "$value": "{color.neutral.96}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--bg-frame",
+          "dark": "{color.neutral.18}"
+        }
+      }
+    },
+    "canvas": {
+      "$description": "The page: paper",
+      "$value": "{color.neutral.99}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--bg-canvas",
+          "dark": "{color.neutral.21}"
+        }
+      }
+    },
+    "surface": {
+      "$description": "A panel, a card, an input or a control: `bg-panel` in the Tailwind preset",
+      "$value": "{color.neutral.100}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--bg-surface",
+          "dark": "{color.neutral.24}"
+        }
+      }
+    },
+    "raised": {
+      "$description": "A popover, a flyout, a dialog — the only plane with a shadow",
+      "$value": "{color.neutral.100}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--bg-raised",
+          "dark": "{color.neutral.27}"
+        }
+      }
+    },
+    "sunken": {
+      "$description": "A table header band, a row hover, inline code",
+      "$value": "{color.neutral.96a}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--bg-sunken",
+          "dark": "{color.neutral.25}"
+        }
+      }
+    },
+    "strong": {
+      "$description": "A grey shape that must be seen: a track, a bar, a separator dot, a scrollbar thumb. Never a border",
+      "$value": "{color.neutral.84}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--fill-strong",
+          "dark": "{color.neutral.42}"
+        }
+      }
+    },
+    "open": {
+      "$description": "The fill of an open trigger (aria-expanded + data-open-fill). Light: the neutral tint; dark: an opaque step above the surfaces, dark enough that faint text and links on it stay at 4.5:1 or more (4.61:1 and 4.51:1). A named token, so no caller reaches for revert-layer",
+      "$value": "{color.neutral.95}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--fill-open",
+          "dark": "{color.neutral.29}"
+        }
+      }
+    }
+  },
+  "edge": {
+    "$type": "color",
+    "$description": "Edges",
+    "subtle": {
+      "$description": "The one resting edge: cards, tables, fields, buttons, chips, menus",
+      "$value": "{color.neutral.90}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--border-subtle",
+          "dark": "{color.neutral.36}"
+        }
+      }
+    },
+    "strong": {
+      "$description": "The same resting edge as --border-subtle (kept as a name)",
+      "$value": "{color.neutral.90}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--border-strong",
+          "dark": "{color.neutral.36}"
+        }
+      }
+    },
+    "hover": {
+      "$description": "An edge under the pointer or on a focused field: one step darker, same width",
+      "$value": "{color.neutral.84}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--border-hover",
+          "dark": "{color.neutral.42}"
+        }
+      }
+    },
+    "control": {
+      "$description": "The same resting edge as --border-subtle. One border colour at rest, over 3:1 for a field edge: a field reads by its label, placeholder and fill",
+      "$value": "{color.neutral.90}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--border-control",
+          "dark": "{color.neutral.36}"
+        }
+      }
+    }
+  },
+  "font": {
+    "$type": "fontFamily",
+    "$description": "The faces. Words take the reader's own system face first, as a public site does: San Francisco on Apple, then the self-hosted Inter where there is no system UI face of that quality, then Segoe UI and Roboto. Code is JetBrains Mono.",
+    "sans": {
+      "$description": "Words: everything (the system-first stack)",
+      "$value": [
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "Inter",
+        "Segoe UI",
+        "Roboto",
+        "Helvetica",
+        "Arial",
+        "sans-serif"
+      ],
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--font-sans"
+        }
+      }
+    },
+    "mono": {
+      "$description": "Code only: a code block, a log, a command, an editor",
+      "$value": [
+        "JetBrains Mono",
+        "ui-monospace",
+        "SFMono-Regular",
+        "Menlo",
+        "monospace"
+      ],
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--font-mono"
+        }
+      }
+    }
+  },
+  "motion": {
+    "$description": "Motion: four durations and four curves. Enter decelerates, exit accelerates and is one step shorter, move is the curve for a thing changing place, emphasis is the restrained curve for an action with gravity (no overshoot). `--ease`, `--dur-1` and `--dur-2` are the 0.2 names, kept with their values: `--ease` is `--ease-enter`, `--dur-1` is `--duration-quick`, `--dur-2` is `--duration-standard`.",
+    "ease": {
+      "$type": "cubicBezier",
+      "$description": "The one curve of 0.2; the same as --ease-enter",
+      "$value": [
+        0.2,
+        0.8,
+        0.2,
+        1
+      ],
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--ease"
+        }
+      }
+    },
+    "dur-1": {
+      "$type": "duration",
+      "$description": "A small thing moving: a menu, a hover (the same as --duration-quick)",
+      "$value": {
+        "value": 120,
+        "unit": "ms"
+      },
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--dur-1"
+        }
+      }
+    },
+    "dur-2": {
+      "$type": "duration",
+      "$description": "A panel moving (the same as --duration-standard)",
+      "$value": {
+        "value": 200,
+        "unit": "ms"
+      },
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--dur-2"
+        }
+      }
+    },
+    "duration-instant": {
+      "$type": "duration",
+      "$description": "Feedback with no travel: a press, a hover tint, a selection moving down a list; also the exit of a small surface",
+      "$value": {
+        "value": 80,
+        "unit": "ms"
+      },
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--duration-instant"
+        }
+      }
+    },
+    "duration-quick": {
+      "$type": "duration",
+      "$description": "A small surface arriving: a menu, popover, tooltip, a submenu; the exit of a dialog or a toast",
+      "$value": {
+        "value": 120,
+        "unit": "ms"
+      },
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--duration-quick"
+        }
+      }
+    },
+    "duration-standard": {
+      "$type": "duration",
+      "$description": "A container arriving: a dialog, a drawer, a toast, content replacing a placeholder; a toast stack moving",
+      "$value": {
+        "value": 200,
+        "unit": "ms"
+      },
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--duration-standard"
+        }
+      }
+    },
+    "duration-deliberate": {
+      "$type": "duration",
+      "$description": "An action with gravity landing: an error appearing, a destructive confirm, a publish or save that succeeded. Never on a path the user waits through",
+      "$value": {
+        "value": 320,
+        "unit": "ms"
+      },
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--duration-deliberate"
+        }
+      }
+    },
+    "ease-enter": {
+      "$type": "cubicBezier",
+      "$description": "Decelerate: something arriving settles in (the house curve)",
+      "$value": [
+        0.2,
+        0.8,
+        0.2,
+        1
+      ],
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--ease-enter"
+        }
+      }
+    },
+    "ease-exit": {
+      "$type": "cubicBezier",
+      "$description": "Accelerate: something leaving gets out of the way",
+      "$value": [
+        0.4,
+        0,
+        1,
+        1
+      ],
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--ease-exit"
+        }
+      }
+    },
+    "ease-move": {
+      "$type": "cubicBezier",
+      "$description": "Standard: something on screen changing place or size",
+      "$value": [
+        0.2,
+        0,
+        0,
+        1
+      ],
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--ease-move"
+        }
+      }
+    },
+    "ease-emphasis": {
+      "$type": "cubicBezier",
+      "$description": "Emphasis without overshoot: an action with gravity (an error, a destructive confirm, a success)",
+      "$value": [
+        0.05,
+        0.7,
+        0.1,
+        1
+      ],
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--ease-emphasis"
+        }
+      }
+    }
+  },
+  "ink": {
+    "$type": "color",
+    "$description": "Foregrounds — three ranks, all AA on canvas and on a surface",
+    "fg": {
+      "$description": "The data",
+      "$value": "{color.neutral.23}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--fg",
+          "dark": "{color.neutral.94}"
+        }
+      }
+    },
+    "muted": {
+      "$description": "The sentence about the data",
+      "$value": "{color.neutral.48}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--fg-muted",
+          "dark": "{color.neutral.73}"
+        }
+      }
+    },
+    "faint": {
+      "$description": "Metadata: an id, a count, a timestamp",
+      "$value": "{color.neutral.52}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--fg-faint",
+          "dark": "{color.neutral.67}"
+        }
+      }
+    }
+  },
+  "accent": {
+    "$type": "color",
+    "$description": "The accent: focus rings, the selected row, a selected segment. **Neutral, not a hue**: near-black ink in light, silver in dark. Green is a state (`--tone-success-*`) and nothing else. Because the accent is ink, a link takes its own faint hue, `--link`, with an underline at rest that goes to full colour on hover and focus. It is **not** the primary button — see `--action`: the accent is a step lighter than the action fill in light and a step darker in dark, so a selected row never reads as a pressed button.",
+    "base": {
+      "$description": "The chrome colour, ink on light and silver on dark: focus rings, the selected row, a selected segment. Never a status; links use --link",
+      "$value": "{color.neutral.27a}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--accent",
+          "dark": "{color.neutral.90}"
+        }
+      }
+    },
+    "fg": {
+      "$description": "Text on an accent fill",
+      "$value": "{color.neutral.100}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--accent-fg",
+          "dark": "{color.neutral.19}"
+        }
+      }
+    },
+    "weak": {
+      "$description": "The selection tint",
+      "$value": "{color.neutral.94}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--accent-weak",
+          "dark": "{color.neutral.29}"
+        }
+      }
+    },
+    "link": {
+      "$description": "A link: a faint cool slate-indigo (OKLCH hue 281, chroma.08–.10), the one hue the chrome keeps. AA on every surface in both themes (light 4.8–5.5:1, dark 4.5–6.1:1); against body text 3.06:1 in light and 2.64:1 in dark — 3:1 in dark would break AA on the raised and tinted surfaces, so dark is set as far from body text as AA allows; 30° and a chroma step from `--tone-info-fg` (hue 251), far from success (161). Underlined on hover and focus",
+      "$value": "{color.indigo.53}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--link",
+          "dark": "{color.indigo.66}"
+        }
+      }
+    }
+  },
+  "action": {
+    "$type": "color",
+    "$description": "The primary action. One fill, everywhere, in both themes; no other colour is ever \"primary\".",
+    "base": {
+      "$description": "The primary button fill",
+      "$value": "{color.neutral.23}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--action",
+          "dark": "{color.neutral.97}"
+        }
+      }
+    },
+    "fg": {
+      "$description": "Text on the primary button",
+      "$value": "{color.neutral.100}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--action-fg",
+          "dark": "{color.neutral.21}"
+        }
+      }
+    }
+  },
+  "tone": {
+    "$type": "color",
+    "$description": "Six tones, chosen by meaning. `fg` is text, `bg` is a tint that `fg` passes AA on, `border` is the hairline of a tinted block. Tone is never used for an action.",
+    "success": {
+      "$description": "It worked, it is healthy, it is on",
+      "fg": {
+        "$value": "{color.green.47}",
+        "$extensions": {
+          "dev.iluisa": {
+            "css": "--tone-success-fg",
+            "dark": "{color.green.77}"
+          }
+        }
+      },
+      "bg": {
+        "$value": "{color.neutral.96b}",
+        "$extensions": {
+          "dev.iluisa": {
+            "css": "--tone-success-bg",
+            "dark": "{color.green.28}"
+          }
+        }
+      },
+      "border": {
+        "$value": "{color.neutral.90}",
+        "$extensions": {
+          "dev.iluisa": {
+            "css": "--tone-success-border",
+            "dark": "{color.neutral.36}"
+          }
+        }
+      }
+    },
+    "warning": {
+      "$description": "It needs attention but nothing is broken",
+      "fg": {
+        "$value": "{color.amber.51}",
+        "$extensions": {
+          "dev.iluisa": {
+            "css": "--tone-warning-fg",
+            "dark": "{color.amber.79}"
+          }
+        }
+      },
+      "bg": {
+        "$value": "{color.neutral.96c}",
+        "$extensions": {
+          "dev.iluisa": {
+            "css": "--tone-warning-bg",
+            "dark": "{color.neutral.28}"
+          }
+        }
+      },
+      "border": {
+        "$value": "{color.neutral.90}",
+        "$extensions": {
+          "dev.iluisa": {
+            "css": "--tone-warning-border",
+            "dark": "{color.neutral.36}"
+          }
+        }
+      }
+    },
+    "danger": {
+      "$description": "It failed, or it is about to be destroyed",
+      "fg": {
+        "$value": "{color.red.49}",
+        "$extensions": {
+          "dev.iluisa": {
+            "css": "--tone-danger-fg",
+            "dark": "{color.red.75}"
+          }
+        }
+      },
+      "bg": {
+        "$value": "{color.neutral.95a}",
+        "$extensions": {
+          "dev.iluisa": {
+            "css": "--tone-danger-bg",
+            "dark": "{color.red.26}"
+          }
+        }
+      },
+      "border": {
+        "$value": "{color.red.87}",
+        "$extensions": {
+          "dev.iluisa": {
+            "css": "--tone-danger-border",
+            "dark": "{color.red.38}"
+          }
+        }
+      }
+    },
+    "info": {
+      "$description": "A fact you should know",
+      "fg": {
+        "$value": "{color.blue.47}",
+        "$extensions": {
+          "dev.iluisa": {
+            "css": "--tone-info-fg",
+            "dark": "{color.blue.77}"
+          }
+        }
+      },
+      "bg": {
+        "$value": "{color.neutral.95b}",
+        "$extensions": {
+          "dev.iluisa": {
+            "css": "--tone-info-bg",
+            "dark": "{color.blue.26}"
+          }
+        }
+      },
+      "border": {
+        "$value": "{color.neutral.90}",
+        "$extensions": {
+          "dev.iluisa": {
+            "css": "--tone-info-border",
+            "dark": "{color.neutral.36}"
+          }
+        }
+      }
+    },
+    "violet": {
+      "$description": "On its way: joining, checking, provisioning",
+      "fg": {
+        "$value": "{color.violet.49}",
+        "$extensions": {
+          "dev.iluisa": {
+            "css": "--tone-violet-fg",
+            "dark": "{color.violet.77}"
+          }
+        }
+      },
+      "bg": {
+        "$value": "{color.neutral.95c}",
+        "$extensions": {
+          "dev.iluisa": {
+            "css": "--tone-violet-bg",
+            "dark": "{color.violet.26}"
+          }
+        }
+      },
+      "border": {
+        "$value": "{color.neutral.90}",
+        "$extensions": {
+          "dev.iluisa": {
+            "css": "--tone-violet-border",
+            "dark": "{color.neutral.36}"
+          }
+        }
+      }
+    },
+    "neutral": {
+      "$description": "No state at all",
+      "fg": {
+        "$value": "{color.neutral.48}",
+        "$extensions": {
+          "dev.iluisa": {
+            "css": "--tone-neutral-fg",
+            "dark": "{color.neutral.73}"
+          }
+        }
+      },
+      "bg": {
+        "$value": "{color.neutral.95}",
+        "$extensions": {
+          "dev.iluisa": {
+            "css": "--tone-neutral-bg",
+            "dark": "{color.neutral.27}"
+          }
+        }
+      },
+      "border": {
+        "$value": "{color.neutral.90}",
+        "$extensions": {
+          "dev.iluisa": {
+            "css": "--tone-neutral-border",
+            "dark": "{color.neutral.36}"
+          }
+        }
+      }
+    }
+  },
+  "console": {
+    "$type": "color",
+    "$description": "The terminal surface: a block that is dark in **both** themes, because a terminal is a terminal. Log output, a code block, a command to copy. A surface that does not follow the theme needs foregrounds that do not either. Ratios against `--bg-console`: 13.9 / 7.6 / 5.0. These tokens have no dark value on purpose.",
+    "bg": {
+      "$description": "The always-dark block for logs and commands",
+      "$value": "{color.neutral.21a}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--bg-console"
+        }
+      }
+    },
+    "fg": {
+      "$description": "Log output",
+      "$value": "{color.neutral.93}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--fg-console"
+        }
+      }
+    },
+    "dim": {
+      "$description": "A timestamp in the gutter",
+      "$value": "{color.neutral.74}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--fg-console-dim"
+        }
+      }
+    },
+    "faint": {
+      "$description": "A line number",
+      "$value": "{color.neutral.63a}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--fg-console-faint"
+        }
+      }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "$description": "Radii — one rule per component kind: 3 px a tag, chip, checkbox, kbd or inline code; 6 px a control, a row or a code block; 8 px a card, a plane, a popover, a dialog, a toast. A table, a section and the page itself have none; `rounded-full` is a labelled button (and a filled glyph button), a dot, an avatar, a count, a switch or a slider thumb — never a tab or a card.",
+    "sm": {
+      "$description": "A tag, a chip, a checkbox, a kbd, inline code",
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      },
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--radius-sm"
+        }
+      }
+    },
+    "md": {
+      "$description": "A control (input, select, segmented control; a ghost or bare glyph button), a row or menu item, a code block",
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--radius-md"
+        }
+      }
+    },
+    "lg": {
+      "$description": "A card, a panel, a plane or task group, a popover, a flyout, a dialog, a toast",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--radius-lg"
+        }
+      }
+    }
+  },
+  "elevation": {
+    "$type": "shadow",
+    "$description": "Three elevations, and only something that floats gets one. Level 1 `float`: a surface opened from a control and anchored to it (menu, submenu, context menu, popover, listbox, tooltip, flyout). Level 2 `notice`: a surface that arrives on its own (a toast). Level 3 `raised`: a modal container over a scrim (dialog, drawer, sheet, the command palette). The page and everything in it stay flat.",
+    "float": {
+      "$description": "Level 1: a surface opened from a control and anchored to it — menu, submenu, context menu, popover, listbox, tooltip, flyout",
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1098,
+              0.1137,
+              0.1294
+            ],
+            "alpha": 0.051,
+            "hex": "#1c1d21"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 1,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 2,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1098,
+              0.1137,
+              0.1294
+            ],
+            "alpha": 0.0784,
+            "hex": "#1c1d21"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 4,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 12,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -4,
+            "unit": "px"
+          }
+        }
+      ],
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--shadow-float",
+          "dark": [
+            {
+              "color": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0,
+                  0
+                ],
+                "alpha": 0.251,
+                "hex": "#000000"
+              },
+              "offsetX": {
+                "value": 0,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 1,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 2,
+                "unit": "px"
+              },
+              "spread": {
+                "value": 0,
+                "unit": "px"
+              }
+            },
+            {
+              "color": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0,
+                  0
+                ],
+                "alpha": 0.349,
+                "hex": "#000000"
+              },
+              "offsetX": {
+                "value": 0,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 4,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 12,
+                "unit": "px"
+              },
+              "spread": {
+                "value": -4,
+                "unit": "px"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "notice": {
+      "$description": "Level 2: a surface that arrives on its own and stays a while — a toast",
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1098,
+              0.1137,
+              0.1294
+            ],
+            "alpha": 0.0588,
+            "hex": "#1c1d21"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 2,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 6,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -2,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1098,
+              0.1137,
+              0.1294
+            ],
+            "alpha": 0.1098,
+            "hex": "#1c1d21"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 8,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 20,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -6,
+            "unit": "px"
+          }
+        }
+      ],
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--shadow-notice",
+          "dark": [
+            {
+              "color": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0,
+                  0
+                ],
+                "alpha": 0.302,
+                "hex": "#000000"
+              },
+              "offsetX": {
+                "value": 0,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 2,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 6,
+                "unit": "px"
+              },
+              "spread": {
+                "value": -2,
+                "unit": "px"
+              }
+            },
+            {
+              "color": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0,
+                  0
+                ],
+                "alpha": 0.4,
+                "hex": "#000000"
+              },
+              "offsetX": {
+                "value": 0,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 8,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 20,
+                "unit": "px"
+              },
+              "spread": {
+                "value": -6,
+                "unit": "px"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "raised": {
+      "$description": "Level 3: a modal container over a scrim — Dialog, Drawer, Sheet, the command palette",
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1098,
+              0.1137,
+              0.1294
+            ],
+            "alpha": 0.1412,
+            "hex": "#1c1d21"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 12,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 32,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -8,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1098,
+              0.1137,
+              0.1294
+            ],
+            "alpha": 0.0784,
+            "hex": "#1c1d21"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 2,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 8,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -2,
+            "unit": "px"
+          }
+        }
+      ],
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--shadow-raised",
+          "dark": [
+            {
+              "color": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0,
+                  0
+                ],
+                "alpha": 0.4392,
+                "hex": "#000000"
+              },
+              "offsetX": {
+                "value": 0,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 12,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 32,
+                "unit": "px"
+              },
+              "spread": {
+                "value": -8,
+                "unit": "px"
+              }
+            },
+            {
+              "color": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0,
+                  0
+                ],
+                "alpha": 0.3137,
+                "hex": "#000000"
+              },
+              "offsetX": {
+                "value": 0,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 2,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 8,
+                "unit": "px"
+              },
+              "spread": {
+                "value": -2,
+                "unit": "px"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "overlay": {
+    "$type": "color",
+    "$description": "What sits between the page and a modal container, and the halo of a focused field. One scrim for every backdrop (Modal, SidePanel, the command palette, the phone rail), so a dialog dims the page the same way everywhere. The halo is the accent, thinned, around a text control whose border has turned the accent.",
+    "scrim": {
+      "$description": "The backdrop behind a Dialog, a Drawer or the command palette: the page stays readable, dimmed",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1098,
+          0.1137,
+          0.1294
+        ],
+        "alpha": 0.6,
+        "hex": "#1c1d21"
+      },
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--scrim",
+          "dark": {
+            "colorSpace": "srgb",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.7216,
+            "hex": "#000000"
+          }
+        }
+      }
+    },
+    "focus-halo": {
+      "$description": "The 3px ring around a focused text control, whose border is the accent",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.149,
+          0.1529,
+          0.1765
+        ],
+        "alpha": 0.2,
+        "hex": "#26272d"
+      },
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--focus-halo",
+          "dark": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8706,
+              0.8706,
+              0.8902
+            ],
+            "alpha": 0.251,
+            "hex": "#dedee3"
+          }
+        }
+      }
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "$description": "Layout steps (4px scale). Sections breathe, rows do not.",
+    "section": {
+      "$description": "Between one section of a page and the next",
+      "$value": {
+        "value": 2,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--space-section"
+        }
+      }
+    },
+    "block": {
+      "$description": "Between a heading and its content",
+      "$value": {
+        "value": 0.75,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--space-block"
+        }
+      }
+    },
+    "inline": {
+      "$description": "Between two things on one line",
+      "$value": {
+        "value": 0.5,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--space-inline"
+        }
+      }
+    },
+    "row": {
+      "$description": "A table or list row",
+      "$value": {
+        "value": 2.25,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--row-h"
+        }
+      }
+    }
+  },
+  "chart": {
+    "1": {
+      "$description": "Blue",
+      "$value": "{color.blue.55}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--chart-1",
+          "dark": "{color.blue.67}"
+        }
+      }
+    },
+    "2": {
+      "$description": "Orange",
+      "$value": "{color.red.58}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--chart-2",
+          "dark": "{color.red.67}"
+        }
+      }
+    },
+    "3": {
+      "$description": "Teal",
+      "$value": "{color.green.56}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--chart-3",
+          "dark": "{color.green.65}"
+        }
+      }
+    },
+    "4": {
+      "$description": "Violet",
+      "$value": "{color.violet.52}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--chart-4",
+          "dark": "{color.violet.67}"
+        }
+      }
+    },
+    "5": {
+      "$description": "Magenta",
+      "$value": "{color.red.58a}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--chart-5",
+          "dark": "{color.red.66}"
+        }
+      }
+    },
+    "6": {
+      "$description": "Ochre",
+      "$value": "{color.amber.56}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--chart-6",
+          "dark": "{color.amber.65}"
+        }
+      }
+    },
+    "7": {
+      "$description": "Cyan",
+      "$value": "{color.cyan.54}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--chart-7",
+          "dark": "{color.cyan.67}"
+        }
+      }
+    },
+    "8": {
+      "$description": "Green",
+      "$value": "{color.lime.54}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--chart-8",
+          "dark": "{color.lime.66}"
+        }
+      }
+    },
+    "$type": "color",
+    "$description": "The chart palette. Eight categorical slots, in a fixed order that is the colour-vision-safety mechanism, not decoration: every adjacent pair clears OKLab ΔE ≥ 8 under simulated protanopia and deuteranopia (Machado 2009, severity 1.0) and ≥ 15 under normal vision, the first three clear it for every pair, and each slot is ≥ 3:1 against every surface a chart is drawn on (WCAG 1.4.11). Measured by the kit's palette test. A series is never coloured outside this list: a single series is the accent, a reference (a limit, a request) is `--chart-reference`, and a ninth series is not a new hue.",
+    "reference": {
+      "$description": "A limit, a request, a threshold",
+      "$value": "{color.neutral.52}",
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--chart-reference",
+          "dark": "{color.neutral.67}"
+        }
+      }
+    }
+  },
+  "$extensions": {
+    "dev.iluisa": {
+      "order": [
+        "surface",
+        "edge",
+        "font",
+        "motion",
+        "ink",
+        "accent",
+        "action",
+        "tone",
+        "console",
+        "radius",
+        "elevation",
+        "overlay",
+        "space",
+        "layout",
+        "chart",
+        "chart-height"
+      ],
+      "tailwind": {
+        "$description": "The Tailwind 3 preset (and the v4 theme) generated from this tier. `colors` maps a utility colour name to the role it names, in a fixed order (Tailwind emits same-plugin utilities in theme order, so the order is part of the output). `extend` is the rest of the theme: the type scale, radii, the three elevations, spacing roles, motion. The four entry animations run on the motion tokens (since 0.3); `spring` is the one curve off the scale, kept for 0.2 apps until 1.0.",
+        "darkMode": "class",
+        "colors": {
+          "canvas": "--bg-canvas",
+          "scrim": "--scrim",
+          "frame": "--bg-frame",
+          "sunken": "--bg-sunken",
+          "fill": {
+            "DEFAULT": "--fill-strong",
+            "strong": "--fill-strong"
+          },
+          "panel": "--bg-surface",
+          "raised": "--bg-raised",
+          "edge": {
+            "DEFAULT": "--border-subtle",
+            "strong": "--border-strong",
+            "control": "--border-control",
+            "hover": "--border-hover"
+          },
+          "ink": {
+            "DEFAULT": "--fg",
+            "muted": "--fg-muted",
+            "faint": "--fg-faint"
+          },
+          "accent": {
+            "DEFAULT": "--accent",
+            "fg": "--accent-fg",
+            "weak": "--accent-weak"
+          },
+          "link": "--link",
+          "action": {
+            "DEFAULT": "--action",
+            "fg": "--action-fg"
+          },
+          "console": {
+            "DEFAULT": "--bg-console",
+            "fg": "--fg-console",
+            "dim": "--fg-console-dim",
+            "faint": "--fg-console-faint"
+          },
+          "success": {
+            "DEFAULT": "--tone-success-fg",
+            "bg": "--tone-success-bg",
+            "border": "--tone-success-border"
+          },
+          "warning": {
+            "DEFAULT": "--tone-warning-fg",
+            "bg": "--tone-warning-bg",
+            "border": "--tone-warning-border"
+          },
+          "danger": {
+            "DEFAULT": "--tone-danger-fg",
+            "bg": "--tone-danger-bg",
+            "border": "--tone-danger-border"
+          },
+          "info": {
+            "DEFAULT": "--tone-info-fg",
+            "bg": "--tone-info-bg",
+            "border": "--tone-info-border"
+          },
+          "neutral": {
+            "DEFAULT": "--tone-neutral-fg",
+            "bg": "--tone-neutral-bg",
+            "border": "--tone-neutral-border"
+          },
+          "violet": {
+            "DEFAULT": "--tone-violet-fg",
+            "bg": "--tone-violet-bg",
+            "border": "--tone-violet-border"
+          }
+        },
+        "extend": {
+          "keyframes": {
+            "fadeIn": {
+              "0%": {
+                "opacity": "0"
+              },
+              "100%": {
+                "opacity": "1"
+              }
+            },
+            "scaleIn": {
+              "0%": {
+                "opacity": "0",
+                "transform": "scale(0.96)"
+              },
+              "100%": {
+                "opacity": "1",
+                "transform": "scale(1)"
+              }
+            },
+            "flyIn": {
+              "0%": {
+                "opacity": "0",
+                "transform": "translateX(-4px)"
+              },
+              "100%": {
+                "opacity": "1",
+                "transform": "translateX(0)"
+              }
+            },
+            "slideInRight": {
+              "0%": {
+                "opacity": "0",
+                "transform": "translateX(1.5rem)"
+              },
+              "100%": {
+                "opacity": "1",
+                "transform": "translateX(0)"
+              }
+            }
+          },
+          "animation": {
+            "fadeIn": "fadeIn var(--duration-quick) var(--ease-enter)",
+            "scaleIn": "scaleIn var(--duration-standard) var(--ease-enter)",
+            "slideInRight": "slideInRight var(--duration-standard) var(--ease-enter)",
+            "flyIn": "flyIn var(--duration-quick) var(--ease-enter)"
+          },
+          "transitionTimingFunction": {
+            "spring": "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+            "DEFAULT": "cubic-bezier(.2, .8, .2, 1)",
+            "enter": "var(--ease-enter)",
+            "exit": "var(--ease-exit)",
+            "move": "var(--ease-move)",
+            "emphasis": "var(--ease-emphasis)"
+          },
+          "transitionDuration": {
+            "DEFAULT": "var(--duration-quick)",
+            "instant": "var(--duration-instant)",
+            "quick": "var(--duration-quick)",
+            "standard": "var(--duration-standard)",
+            "deliberate": "var(--duration-deliberate)"
+          },
+          "fontFamily": {
+            "sans": [
+              "var(--font-sans)"
+            ],
+            "mono": [
+              "var(--font-mono)"
+            ]
+          },
+          "fontSize": {
+            "xs": [
+              "0.75rem",
+              {
+                "lineHeight": "1rem"
+              }
+            ],
+            "small": [
+              "0.8125rem",
+              {
+                "lineHeight": "1.125rem"
+              }
+            ],
+            "sm": [
+              "0.875rem",
+              {
+                "lineHeight": "1.25rem"
+              }
+            ],
+            "base": [
+              "0.9375rem",
+              {
+                "lineHeight": "1.375rem"
+              }
+            ],
+            "lg": [
+              "1.125rem",
+              {
+                "lineHeight": "1.625rem"
+              }
+            ],
+            "xl": [
+              "1.375rem",
+              {
+                "lineHeight": "1.75rem",
+                "letterSpacing": "-0.015em"
+              }
+            ],
+            "2xl": [
+              "1.5rem",
+              {
+                "lineHeight": "2rem",
+                "letterSpacing": "-0.015em"
+              }
+            ],
+            "3xl": [
+              "1.75rem",
+              {
+                "lineHeight": "2.125rem",
+                "letterSpacing": "-0.02em"
+              }
+            ],
+            "display": [
+              "1.75rem",
+              {
+                "lineHeight": "2.125rem",
+                "letterSpacing": "-0.02em"
+              }
+            ]
+          },
+          "borderRadius": {
+            "DEFAULT": "var(--radius-md)",
+            "sm": "var(--radius-sm)",
+            "md": "var(--radius-md)",
+            "lg": "var(--radius-lg)"
+          },
+          "boxShadow": {
+            "float": "var(--shadow-float)",
+            "notice": "var(--shadow-notice)",
+            "raised": "var(--shadow-raised)"
+          },
+          "spacing": {
+            "section": "var(--space-section)",
+            "block": "var(--space-block)",
+            "inline": "var(--space-inline)"
+          }
+        }
+      }
+    }
+  }
+}

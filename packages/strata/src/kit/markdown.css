@@ -1,0 +1,156 @@
+/* Prose: a Markdown document in the kit's type. One sheet for both places a
+   document is drawn: the `Markdown` renderer and the rich editor's text
+   (`MarkdownEditor`), both `.strata-prose`, so what someone writes looks
+   exactly like what everyone reads. The editor adds only editing affordances,
+   in `MarkdownEditor.css`. Plain CSS on the tokens; `compact` tightens the
+   rhythm for comments and cards.
+
+   Its parts follow the kit's components: a table is a boxed `DataTable` with
+   top-aligned rows, a link is the kit link (`--link`, underlined), a checklist
+   box is the kit `Checkbox`, a divider is the kit hairline (`--edge`), a
+   picture is the kit `Image`. */
+.strata-prose { color: var(--fg); font-size: .875rem; line-height: 1.5rem; overflow-wrap: anywhere; }
+.strata-prose[data-density="compact"] { font-size: .8125rem; line-height: 1.25rem; }
+/* The renderer's root: it shrinks in a flex or grid cell, so a wide table or code block scrolls inside it. */
+.strata-markdown { min-width: 0; }
+/* The resets weigh nothing (`:where`), so the rhythm below always wins (a paragraph after a paragraph is spaced). */
+:where(.strata-prose) :where(p, h1, h2, h3, h4, h5, h6, ul, ol, li, blockquote, pre, hr, table, figure) { margin: 0; }
+.strata-prose > * + * { margin-top: .75rem; }
+.strata-prose[data-density="compact"] > * + * { margin-top: .5rem; }
+.strata-prose :is(h2, h3, h4, h5, h6) { color: var(--fg); font-weight: 600; letter-spacing: -.005em; }
+.strata-prose h2 { font-size: 1.125rem; line-height: 1.75rem; }
+.strata-prose h3 { font-size: 1rem; line-height: 1.5rem; }
+.strata-prose :is(h4, h5, h6) { font-size: .875rem; line-height: 1.5rem; }
+.strata-prose > * + :is(h2, h3, h4, h5, h6) { margin-top: 1.25rem; }
+.strata-prose :is(strong, b) { font-weight: 600; }
+.strata-prose :is(ul, ol) { padding-left: 1.25rem; }
+.strata-prose ul { list-style: disc; }
+.strata-prose ol { list-style: decimal; }
+.strata-prose li + li { margin-top: .25rem; }
+/* A link: the kit link (`--link`, underlined at 70% at rest, in full on hover and focus). */
+.strata-prose a {
+  color: var(--link); text-decoration-line: underline; text-decoration-color: color-mix(in srgb, var(--link) 70%, transparent);
+  text-decoration-thickness: 1px; text-underline-offset: 3px;
+}
+.strata-prose a:is(:hover, :focus-visible) { text-decoration-color: var(--link); }
+.strata-prose a:focus-visible,
+.strata-markdown__pre:focus-visible,
+.strata-markdown__table:focus-visible,
+.strata-markdown__task:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.strata-markdown__mention { padding: 0 .25rem; border-radius: var(--radius-md); background-color: var(--bg-sunken); color: var(--fg); font-weight: 500; }
+.strata-prose a.strata-markdown__mention { color: var(--fg); text-decoration: none; }
+/* A person or an agent: "@Name" in the text's weight, no chip (a doc or a resource keeps its chip). The "@" is drawn, never stored. */
+.strata-markdown__mention:is([data-kind="person"], [data-kind="agent"]):not([data-unknown]) { padding: 0; background-color: transparent; font-weight: 600; }
+.strata-markdown__mention:is([data-kind="person"], [data-kind="agent"]):not([data-unknown])::before { content: "@"; color: var(--fg-muted); font-weight: 500; }
+.strata-markdown__mention[data-unknown] { color: var(--fg-muted); font-style: italic; font-weight: 400; }
+/* An AI agent's mark: a small outlined tag after the name (shape, not colour, says "agent"). */
+.strata-markdown__agent { display: inline-block; margin-left: .25rem; padding: 0 .2rem; border: 1px solid var(--border-control); border-radius: var(--radius-sm); font-size: .7em; font-weight: 600; line-height: 1.3; vertical-align: .1em; color: var(--fg-muted); }
+.strata-prose blockquote { padding-inline-start: .75rem; font-style: italic; color: var(--fg-muted); }
+.strata-prose :not(pre) > code { padding: .0625rem .25rem; border-radius: 4px; background-color: var(--bg-sunken); font-family: var(--font-mono, ui-monospace, monospace); font-size: .8125em; }
+.strata-markdown__code { position: relative; }
+.strata-markdown__pre {
+  margin: 0;
+  padding: .75rem 2.75rem .75rem .75rem;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-sunken);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+  color: var(--fg);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: .8125rem;
+  line-height: 1.25rem;
+  white-space: pre;
+}
+.strata-markdown__copy { position: absolute; top: .375rem; right: .375rem; }
+/* A table: the kit `DataTable`, boxed, with top-aligned rows (its `valign="top"`:
+   a cell of prose can wrap). The box's border, radius and fill; a muted header
+   in small type; hairlines between rows, none after the last; the outer cells
+   inset by the box's gutter. No header tint and no column lines: DataTable has neither. */
+.strata-markdown__table { --gutter: 1rem; overflow-x: auto; border: 1px solid var(--edge); border-radius: var(--radius-lg); background-color: var(--panel); }
+@media (min-width: 640px) { .strata-markdown__table { --gutter: 1.25rem; } }
+.strata-prose table { width: 100%; border-collapse: collapse; text-align: left; }
+.strata-prose tr { border-bottom: 1px solid var(--edge); }
+/* None after the last row; a header row (`thead`) keeps its line. */
+.strata-prose :is(tbody, table) > tr:last-child { border-bottom: 0; }
+.strata-prose th { height: 2.25rem; padding: 1px .75rem; vertical-align: middle; text-align: left; color: var(--fg-muted); font-size: .75rem; line-height: 1rem; font-weight: 500; }
+.strata-prose td { height: 2.25rem; padding: .5rem .75rem; vertical-align: top; text-align: left; color: var(--fg); font-size: .875rem; line-height: 1.25rem; }
+.strata-prose :is(th, td):first-child { padding-left: var(--gutter, .75rem); }
+.strata-prose :is(th, td):last-child { padding-right: var(--gutter, .75rem); }
+/* A checklist box: the kit `Checkbox` (16px, the control edge on the panel; ticked, the accent with the check in accent-fg).
+   A document's ticks are content: a read-only box is drawn at full strength. */
+.strata-prose li:has(> .strata-markdown__task) { list-style: none; margin-left: -1.25rem; }
+.strata-markdown__task {
+  appearance: none; -webkit-appearance: none; position: relative; display: inline-block; box-sizing: border-box; flex: none;
+  width: 1rem; height: 1rem; margin: 0 .5rem 0 0; vertical-align: -.1875rem; cursor: pointer;
+  border: 1px solid var(--border-control); border-radius: var(--radius-sm); background-color: var(--panel);
+  transition: background-color .15s, border-color .15s;
+}
+.strata-markdown__task:is(:checked, [aria-checked="true"]) { border-color: var(--accent); background-color: var(--accent); }
+.strata-markdown__task:is(:checked, [aria-checked="true"])::after {
+  content: ''; position: absolute; inset: 0; margin: auto; width: .75rem; height: .75rem; background-color: var(--accent-fg);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.strata-markdown__task:is(:disabled, [aria-readonly="true"]) { cursor: default; }
+.strata-markdown__picture { color: var(--accent); }
+.strata-prose hr { height: 1px; border: 0; background-color: var(--edge); }
+.strata-markdown__hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+@media (prefers-reduced-motion: reduce) { .strata-markdown__task { transition: none; } }
+@media (forced-colors: active) {
+  .strata-markdown__pre, .strata-markdown__table { border: 1px solid CanvasText; }
+  .strata-prose hr { background-color: CanvasText; }
+  .strata-prose a { color: LinkText; text-decoration-color: LinkText; }
+  .strata-markdown__task { border-color: CanvasText; }
+  .strata-markdown__task:is(:checked, [aria-checked="true"]) { background-color: Highlight; forced-color-adjust: none; }
+  .strata-markdown__task:is(:checked, [aria-checked="true"])::after { background-color: HighlightText; }
+}
+/* A picture from a place pictures may not come from: its words and host, never requested. */
+.strata-md-blocked {
+  display: flex; align-items: flex-start; gap: .5rem; padding: .625rem .75rem; border-radius: var(--radius-md);
+  background-color: var(--bg-sunken); color: var(--fg-muted); font-size: .8125rem; line-height: 1.25rem; max-width: 100%;
+}
+.strata-md-blocked__icon { flex: none; width: 1rem; height: 1rem; margin-top: .125rem; }
+.strata-md-blocked__text { display: grid; min-width: 0; }
+.strata-md-blocked__alt { color: var(--fg); overflow-wrap: anywhere; }
+.strata-md-blocked__host { font-family: var(--font-mono, ui-monospace, monospace); font-size: .75rem; overflow-wrap: anywhere; }
+.strata-md-blocked__why { font-size: .75rem; }
+@media (forced-colors: active) { .strata-md-blocked { border: 1px dashed CanvasText; } }
+.strata-md-figure { display: grid; gap: .25rem; }
+.strata-md-figure__caption { display: block; }
+.strata-markdown__picture-sized { display: inline-block; max-width: 100%; vertical-align: bottom; }
+.strata-markdown__picture-sized[data-size="full"] { display: block; width: 100%; }
+.strata-markdown__picture-sized[data-size="medium"] { width: 66%; }
+.strata-markdown__picture-sized[data-size="small"] { width: 33%; }
+/* `density="preview"`: an excerpt in a dock row or a search hit. Compact type,
+   cut after `--strata-preview-lines` lines (the root's own clamp, so it holds
+   across paragraphs), no block chrome: a code block wraps in place with no
+   scroller, a table neither scrolls nor boxes, and the blocks run without the
+   document's rhythm so the cut lands on a line. */
+.strata-prose[data-density="preview"] {
+  --strata-preview-line: 1.25rem;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--strata-preview-lines, 3);
+  line-clamp: var(--strata-preview-lines, 3);
+  max-height: calc(var(--strata-preview-line) * var(--strata-preview-lines, 3));
+  overflow: hidden;
+  font-size: .8125rem;
+  line-height: var(--strata-preview-line);
+}
+.strata-prose[data-density="preview"] > * + * { margin-top: 0; }
+.strata-prose[data-density="preview"] :is(h2, h3, h4, h5, h6) { font-size: inherit; line-height: inherit; }
+.strata-prose[data-density="preview"] > * + :is(h2, h3, h4, h5, h6) { margin-top: 0; }
+.strata-prose[data-density="preview"] .strata-markdown__pre {
+  padding: 0 .25rem;
+  overflow: hidden;
+  box-shadow: none;
+  font-size: .75rem;
+  line-height: var(--strata-preview-line);
+  white-space: pre-wrap;
+}
+.strata-prose[data-density="preview"] table { table-layout: fixed; }
+.strata-prose[data-density="preview"] :is(th, td) { height: auto; padding-block: 0; font-size: inherit; line-height: inherit; }
+.strata-prose[data-density="preview"] li + li { margin-top: 0; }

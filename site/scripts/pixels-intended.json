@@ -1,0 +1,5 @@
+{
+  "about": "Visual changes verify:pixels accepts between the baseline build and this one. Each entry names one intended change: id (a short name), match (a glob over the difference key `<theme>-<width>/<route>/<preview>/<state>`: `*` is any run within one part, `**` any run across parts), optional channel (styles or pixels), optional props (a style entry then accepts only those properties; `<tag>:<property>` accepts the property on that element type only, as `td:background-image`), optional requires (\"styles\", on a pixels entry: the same key's style difference, if any, must be listed as well, and a pixels-only run cannot use the entry), reason, and round. List a change here only with its before/after images for review; never to quiet a difference nobody chose. Empty the list when you re-baseline.",
+  "baseline": "site build of 0.3.0-alpha.2 (the committed alpha.2 site source on the alpha.2 kit)",
+  "changes": []
+}

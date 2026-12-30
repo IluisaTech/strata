@@ -1,0 +1,45 @@
+{
+  "name": "@iluisa/strata-site",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "The Strata documentation site: components, examples with their exact source, usage; foundations from the tokens.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/scan-bundle.mjs",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "lint": "eslint src --max-warnings 0",
+    "verify:get-started": "node scripts/verify-get-started.mjs",
+    "verify:get-started:no-tailwind": "node scripts/verify-get-started.mjs --no-tailwind",
+    "verify:previews": "node scripts/verify-previews.mjs",
+    "verify:a11y": "node scripts/verify-a11y.mjs",
+    "verify:a11y:selftest": "node scripts/verify-a11y-selftest.mjs",
+    "verify:pixels": "node scripts/verify-pixels.mjs",
+    "verify:pixels:selftest": "node scripts/verify-pixels-selftest.mjs",
+    "build:against": "node scripts/build-against.mjs"
+  },
+  "dependencies": {
+    "@iluisa/strata": "0.4.0",
+    "lucide-react": "0.303.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "@typescript-eslint/parser": "6.21.0",
+    "@vitejs/plugin-react": "4.7.0",
+    "eslint": "8.57.1",
+    "jsdom": "24.1.3",
+    "playwright": "1.63.0",
+    "postcss": "8.5.10",
+    "tailwindcss": "3.4.19",
+    "typescript": "5.9.3",
+    "vite": "5.4.21",
+    "vitest": "1.6.1"
+  }
+}

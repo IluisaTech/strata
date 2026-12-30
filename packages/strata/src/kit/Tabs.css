@@ -1,0 +1,5 @@
+/* Tabs: the focus ring of a tab is drawn inside it. The scroller clips both
+   axes (it scrolls sideways, and `overflow-y` is declared hidden), so the
+   kit's 2px ring at a 2px offset outside a tab would be cut on every side.
+   Plain CSS on the tokens; no utility classes. */
+.tab-scroller > [role="tab"]:focus-visible { outline-offset: -2px; border-radius: var(--radius-sm); }

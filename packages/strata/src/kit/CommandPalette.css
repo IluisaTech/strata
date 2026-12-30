@@ -1,0 +1,98 @@
+/* CommandPalette: a raised panel on the scrim, near the top of the screen;
+   rows in the body size, the active row on the sunken ground (never the
+   accent fill). The palette sits at 100 on the layer ladder, under a popover
+   (110) it may open. Plain CSS on the tokens; no utility classes. */
+.strata-palette {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 12vh 1rem 1rem;
+  background-color: var(--scrim);
+}
+.strata-palette__panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 40rem;
+  max-height: min(32rem, 76vh);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: calc(var(--radius-lg) * var(--s-corner-span, 1.5));
+  corner-shape: squircle;
+  background-color: var(--bg-raised);
+  box-shadow: var(--shadow-raised);
+  color: var(--fg);
+  font-family: var(--font-sans);
+}
+.strata-palette__panel:focus { outline: none; }
+.strata-palette__title {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.strata-palette__field {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: 0 .75rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.strata-palette__glyph { flex: none; color: var(--fg-muted); }
+.strata-palette__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 3rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: .9375rem;
+}
+.strata-palette__input::placeholder { color: var(--fg-faint); }
+/* The panel is the one focused surface; the field shows the caret, not a second ring. */
+.strata-palette__input:focus, .strata-palette__input:focus-visible { outline: none; }
+.strata-palette__list { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: .25rem; }
+.strata-palette__list:empty { display: none; }
+.strata-palette__group + .strata-palette__group { margin-top: .25rem; padding-top: .25rem; border-top: 1px solid var(--border-subtle); }
+.strata-palette__heading { padding: .375rem .5rem .25rem; color: var(--fg-muted); font-size: .75rem; line-height: 1rem; font-weight: 500; }
+.strata-palette__note { padding: .25rem .5rem .5rem; color: var(--fg-muted); font-size: .8125rem; }
+.strata-palette__option {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  min-height: 2.25rem;
+  padding: .375rem .5rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: .875rem;
+  /* The active row moves down the list as a tint, not a jump. */
+  transition: background-color var(--duration-instant) var(--ease-move);
+}
+.strata-palette__option[aria-selected="true"] { background-color: color-mix(in srgb, var(--fg) 10%, var(--bg-raised)); }
+.strata-palette__option[aria-disabled="true"] { cursor: not-allowed; }
+.strata-palette__option[aria-disabled="true"] .strata-palette__label { color: var(--fg-muted); }
+.strata-palette__icon { display: inline-flex; flex: none; width: 1rem; height: 1rem; color: var(--fg-muted); }
+.strata-palette__labels { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
+.strata-palette__label, .strata-palette__sublabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.strata-palette__sublabel, .strata-palette__reason { color: var(--fg-muted); font-size: .75rem; line-height: 1rem; }
+/* A disabled row: its name and place step back to faint, and the reason keeps
+   the ink, behind a lock, on its own line, so it never reads as a second subtitle. */
+.strata-palette__option[aria-disabled="true"] .strata-palette__sublabel { color: var(--fg-faint); }
+.strata-palette__reason { display: flex; align-items: center; gap: .25rem; margin-top: .125rem; color: var(--fg); }
+.strata-palette__reason-glyph { flex: none; width: .75rem; height: .75rem; color: var(--fg-muted); }
+.strata-palette__shortcut { flex: none; }
+/* QuickPick: the current value, a tick and its word at the row's end. */
+.strata-palette__current { display: inline-flex; flex: none; align-items: center; gap: .25rem; color: var(--fg-muted); font-size: .75rem; line-height: 1rem; }
+.strata-palette__current-glyph { width: .875rem; height: .875rem; color: var(--fg); }
+.strata-palette__status { padding: .375rem .75rem; border-top: 1px solid var(--border-subtle); color: var(--fg-muted); font-size: .75rem; line-height: 1rem; }
+@media (max-width: 640px) {
+  .strata-palette { padding: 0; }
+  .strata-palette__panel { max-width: none; max-height: none; height: 100%; border-radius: 0; border: 0; }
+  .strata-palette__esc, .strata-palette__shortcut { display: none; }
+}
+@media (forced-colors: active) {
+  .strata-palette__option[aria-selected="true"], .strata-palette__option[aria-selected="true"] * { forced-color-adjust: none; background-color: Highlight; color: HighlightText; }
+  .strata-palette__panel { border: 1px solid CanvasText; }
+}

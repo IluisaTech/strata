@@ -1,0 +1,18 @@
+# Builds the documentation site. cd.yml publishes site/dist as a static surface.
+name: Site
+on: [push, workflow_dispatch]
+push_branches: [main]
+
+jobs:
+  site:
+    type: script
+    image: node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+    timeout: 20m
+    resources: {cpu: 1350m, memory: 2816Mi}
+    cache: {key: npm-strata-v1, paths: [.cache/npm]}
+    run: |
+      set -eu
+      export npm_config_cache="$PWD/.cache/npm"
+      npm ci --no-audit --no-fund
+      npm run build
+      npm run build -w @iluisa/strata-site

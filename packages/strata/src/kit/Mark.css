@@ -1,0 +1,5 @@
+.iluisa-mark-dark { display: none; }
+.dark .iluisa-mark-auto > .iluisa-mark-light { display: none; }
+.dark .iluisa-mark-auto > .iluisa-mark-dark { display: inline; }
+.iluisa-mark-on-dark > .iluisa-mark-dark { display: inline; }
+.iluisa-mark-on-dark > .iluisa-mark-light { display: none; }

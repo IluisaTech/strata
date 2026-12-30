@@ -1,0 +1,23 @@
+/* The state hooks' two drawn parts: the selection bar over a list and the
+   selection column's box cell. Plain CSS on the tokens; no utility classes. */
+.strata-selbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .75rem;
+  min-height: 2.25rem;
+  margin-bottom: .5rem;
+  padding: .25rem .75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-sunken);
+  color: var(--fg);
+  font-size: .8125rem;
+  line-height: 1.25rem;
+}
+.strata-selbar__count { font-weight: 500; font-variant-numeric: tabular-nums; }
+.strata-selbar__actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-left: auto; }
+.strata-selcell { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5rem; min-height: 1.5rem; }
+@media (forced-colors: active) {
+  .strata-selbar { border-color: CanvasText; }
+}

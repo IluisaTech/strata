@@ -1,0 +1,36 @@
+/* ShortcutList: a "Keyboard shortcuts" sheet. Groups set in columns where
+   the box is wide enough (a container query, so a narrow dialog keeps one),
+   each a small heading over rows of a description and its keys at the end.
+   Plain CSS on the tokens. */
+.strata-shortcut-list {
+  container-type: inline-size;
+  display: grid;
+  gap: 1.25rem 2rem;
+}
+@container (min-width: 36rem) {
+  .strata-shortcut-list[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.strata-shortcut-list__group { min-width: 0; }
+.strata-shortcut-list__title {
+  margin: 0 0 .375rem;
+  color: var(--fg-muted);
+  font-size: .75rem;
+  line-height: 1rem;
+  font-weight: 600;
+}
+.strata-shortcut-list__rows { display: grid; margin: 0; }
+.strata-shortcut-list__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2rem;
+  border-bottom: 1px solid var(--edge);
+}
+.strata-shortcut-list__row:last-child { border-bottom: 0; }
+.strata-shortcut-list__label { min-width: 0; margin: 0; color: var(--fg); font-size: .875rem; line-height: 1.25rem; }
+.strata-shortcut-list__keys { flex: none; margin: 0; }
+.strata-shortcut-list__none { margin: 0; color: var(--fg-muted); font-size: .875rem; line-height: 1.25rem; }
+@media (forced-colors: active) {
+  .strata-shortcut-list__row { border-bottom-color: CanvasText; }
+}

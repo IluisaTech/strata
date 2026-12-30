@@ -1,0 +1,74 @@
+/* Select and Listbox: the kit's own picker (ListboxBase). Plain CSS on the
+   tokens; no utility classes. The trigger's border, focus, height and text
+   size are the shared control chrome (`controlClass` in Field.tsx). */
+
+/* The wrapper is as wide as its widest option when it is sized by its
+   content (`containerClassName="w-auto"` in a row): the sizer below is laid
+   out at the trigger's padding and font, then given no height. */
+.strata-select-wrap { min-width: 0; }
+
+.strata-select {
+  display: block;
+  /* Logical, so the chevron's room is on the end side in a right-to-left page. */
+  padding-inline: .75rem 2.25rem;
+  text-align: start;
+  cursor: default;
+}
+.strata-select--compact { padding-inline: .625rem 1.75rem; }
+
+.strata-select__value {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.strata-select__value--placeholder { color: var(--fg-faint); }
+
+.strata-select__chevron {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: .75rem;
+  translate: 0 -50%;
+  pointer-events: none;
+  transition: rotate var(--duration-quick) var(--ease-move);
+}
+.strata-select--compact ~ .strata-select__chevron { inset-inline-end: .5rem; }
+.strata-select[aria-expanded="true"] ~ .strata-select__chevron { rotate: 180deg; }
+
+.strata-select__sizer {
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  padding-inline: .75rem 2.25rem;
+  border-inline: 1px solid transparent;
+  font-size: .875rem;
+  white-space: nowrap;
+}
+.strata-select__sizer--compact { padding-inline: .625rem 1.75rem; font-size: .75rem; }
+.strata-select__sizer > span { display: block; }
+
+/* The real <select> underneath: the value, the form's name, reset and
+   `required`. Laid over the trigger, never seen or pressed. */
+.strata-select__native {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  appearance: none;
+}
+
+/* A group of options under its header (an <optgroup>, or Listbox `group`). */
+.strata-listbox__group + .strata-listbox__group,
+[role="option"] + .strata-listbox__group { margin-top: .25rem; border-top: 1px solid var(--border-subtle); padding-top: .25rem; }
+.strata-listbox__group-label {
+  padding: .375rem .75rem .25rem;
+  color: var(--fg-muted);
+  font-size: .75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  cursor: default;
+  user-select: none;
+}

@@ -1,0 +1,58 @@
+@import '@iluisa/strata/css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body { background: var(--bg-canvas); color: var(--fg); }
+body { font-family: var(--font-sans); font-size: 0.875rem; line-height: 1.25rem; -webkit-font-smoothing: antialiased; }
+
+/* The docs site's type scale (its own; the kit's PageHeading keeps the 18 px app title).
+   Title 30/36, lead 16/24, h2 20/28 with 40 px above, h3 16/24, h4 14/20; doc prose 15/24 at
+   70ch. Live examples (`[data-preview]`) and overview tiles (`[data-tile-picture]`) keep the
+   kit's own scale, since they show what an app draws. */
+[data-content-column] [data-page-heading]:not(:where([data-preview], [data-tile-picture]) *) :is(h1, h2, h3, h4, h5, h6) {
+  font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.02em;
+}
+[data-content-column] [data-page-heading]:not(:where([data-preview], [data-tile-picture]) *) :is(p, [data-page-meta]) {
+  font-size: 1rem; line-height: 1.5rem; max-width: 40rem;
+}
+[data-content-column] [data-page-heading]:not(:where([data-preview], [data-tile-picture]) *) :is(p, [data-page-meta]) { margin-top: 0.5rem; }
+[data-content-column] [data-section-header] h2:not(:where([data-preview], [data-tile-picture]) *) {
+  font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.01em;
+}
+[data-content-column] [data-section-header] h3:not(:where([data-preview], [data-tile-picture]) *) {
+  font-size: 1rem; line-height: 1.5rem; font-weight: 600;
+}
+[data-content-column] [data-section-header] h4:not(:where([data-preview], [data-tile-picture]) *) {
+  font-size: 0.875rem; line-height: 1.25rem;
+}
+/* The overview's group heads sit above its 14 px tile names, under the title. */
+[data-content-column] [data-overview] > section > [data-section-header] h2 { font-size: 1rem; line-height: 1.5rem; letter-spacing: 0; }
+/* 40 px above each of a page's top-level sections (the kit's section step is 32). */
+[data-content-column] > * > :not([hidden]) ~ section:not([hidden]),
+[data-content-column] > * > :not([hidden]) ~ [data-try-it]:not([hidden]),
+[data-foundation] > div > :not([hidden]) ~ section:not([hidden]) { margin-top: 2.5rem; }
+/* Doc prose: a reading measure, 15/24. Code blocks, tables and Try it panels keep the full column. */
+[data-doc-prose] :is(p, li, blockquote):not(:where([data-preview], table, pre, [data-page-heading]) *) {
+  font-size: 0.9375rem; line-height: 1.5rem; max-width: 70ch;
+}
+
+/* Component pages keep their sizes but take the same reading measure for notes, lists and descriptions. */
+[data-component-page] :is(p, li, blockquote):not(:where([data-preview], [data-try-it], table, pre, [data-page-heading]) *) { max-width: 70ch; }
+
+/* A boxed table that is a preview's only content brings its own frame: the stage drops its own (stage.ts). */
+[data-preview]:is(:has(> [data-table-boxed]:only-child), :has(> :only-child > [data-table-boxed]:only-child), :has(> :only-child > :only-child > [data-table-boxed]:only-child)) {
+  border-width: 0; background-color: transparent; padding: 0;
+}
+
+/* A narrow window (a phone, or 400% zoom): inline code in prose wraps at any
+   character rather than widening the page, and a live preview, drawn at the
+   width its component asks for, scrolls inside its own stage. */
+[data-content-column] :not(pre) > code { overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  [data-content-column] [data-preview] { overflow-x: auto; }
+  [data-content-column] :not(pre) > code { white-space: normal; }
+}
+
+/* The header search draws its own clear button, so the browser's is hidden: one clear control, not two. */
+[data-site-search] input[type="search"]::-webkit-search-cancel-button { display: none; }

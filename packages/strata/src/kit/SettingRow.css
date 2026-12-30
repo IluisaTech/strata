@@ -1,0 +1,31 @@
+/* SettingRow: a setting's words on the left (name, help, "Now: value ·
+   source"), its control in a fixed column on the right; stacked when the row
+   is narrow. The row is the container, so a side panel stacks as a phone
+   does. `SettingRows` draws a hairline between rows; `boxed` puts them in a
+   bordered box, inset. Plain CSS on the tokens. */
+.strata-setting-rows { display: grid; min-width: 0; }
+.strata-setting-rows[data-variant="boxed"] {
+  border: 1px solid var(--border-subtle);
+  /* The surface corner, as every frame has; kept here so the rule stays in the components layer. */
+  border-radius: calc(var(--radius-lg) * var(--s-corner-span, 1.5));
+  corner-shape: squircle;
+  overflow: hidden;
+  background-color: var(--panel);
+}
+.strata-setting-rows > .strata-setting-row + .strata-setting-row { border-top: 1px solid var(--edge); }
+.strata-setting-row { container-type: inline-size; min-width: 0; padding-block: .75rem; }
+.strata-setting-row[data-variant="boxed"] { padding-inline: 1rem; }
+.strata-setting-row__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+@container (min-width: 32rem) {
+  .strata-setting-row__body { grid-template-columns: minmax(0, 1fr) 14rem; align-items: start; gap: 1rem; }
+}
+.strata-setting-row__text { display: grid; gap: .125rem; min-width: 0; }
+.strata-setting-row__label { color: var(--fg); font-size: .875rem; line-height: 1.25rem; }
+.strata-setting-row__help { margin: 0; color: var(--fg-faint); font-size: .75rem; line-height: 1rem; }
+.strata-setting-row__now { margin: 0; color: var(--fg-muted); font-size: .75rem; line-height: 1rem; }
+.strata-setting-row__value { color: var(--fg); font-weight: 500; }
+.strata-setting-row__control { min-width: 0; }
+.strata-setting-row[data-disabled] :is(.strata-setting-row__label, .strata-setting-row__value) { color: var(--fg-faint); }
+@media (forced-colors: active) {
+  .strata-setting-rows[data-variant="boxed"] { border-color: CanvasText; }
+}

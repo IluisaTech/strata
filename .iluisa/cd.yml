@@ -1,0 +1,7 @@
+version: 1
+surfaces:
+  site:
+    kind: static
+    dir: site/dist
+    path: /
+    spa: true

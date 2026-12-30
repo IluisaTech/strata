@@ -1,0 +1,119 @@
+/* Generated from tokens/*.tokens.json by scripts/build-tokens.mjs — do not edit.
+   The Strata Tailwind 4 theme. A Tailwind 3.4 project uses the preset instead;
+   the v4 move is a consumer switch: `@import "tailwindcss"; @import
+   "@iluisa/strata/css"; @import "@iluisa/strata/css/theme.css";`. `inline` keeps each
+   utility pointing at the role variable, so `.dark` switches it, and v4 derives the
+   opacity modifier itself. */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-inherit: inherit;
+  --color-white: #fff;
+  --color-black: #000;
+  --color-canvas: var(--bg-canvas);
+  --color-scrim: var(--scrim);
+  --color-frame: var(--bg-frame);
+  --color-sunken: var(--bg-sunken);
+  --color-fill: var(--fill-strong);
+  --color-fill-strong: var(--fill-strong);
+  --color-panel: var(--bg-surface);
+  --color-raised: var(--bg-raised);
+  --color-edge: var(--border-subtle);
+  --color-edge-strong: var(--border-strong);
+  --color-edge-control: var(--border-control);
+  --color-edge-hover: var(--border-hover);
+  --color-ink: var(--fg);
+  --color-ink-muted: var(--fg-muted);
+  --color-ink-faint: var(--fg-faint);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-weak: var(--accent-weak);
+  --color-link: var(--link);
+  --color-action: var(--action);
+  --color-action-fg: var(--action-fg);
+  --color-console: var(--bg-console);
+  --color-console-fg: var(--fg-console);
+  --color-console-dim: var(--fg-console-dim);
+  --color-console-faint: var(--fg-console-faint);
+  --color-success: var(--tone-success-fg);
+  --color-success-bg: var(--tone-success-bg);
+  --color-success-border: var(--tone-success-border);
+  --color-warning: var(--tone-warning-fg);
+  --color-warning-bg: var(--tone-warning-bg);
+  --color-warning-border: var(--tone-warning-border);
+  --color-danger: var(--tone-danger-fg);
+  --color-danger-bg: var(--tone-danger-bg);
+  --color-danger-border: var(--tone-danger-border);
+  --color-info: var(--tone-info-fg);
+  --color-info-bg: var(--tone-info-bg);
+  --color-info-border: var(--tone-info-border);
+  --color-neutral: var(--tone-neutral-fg);
+  --color-neutral-bg: var(--tone-neutral-bg);
+  --color-neutral-border: var(--tone-neutral-border);
+  --color-violet: var(--tone-violet-fg);
+  --color-violet-bg: var(--tone-violet-bg);
+  --color-violet-border: var(--tone-violet-border);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.125rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.375rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.625rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.75rem;
+  --text-xl--letter-spacing: -0.015em;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-2xl--letter-spacing: -0.015em;
+  --text-3xl: 1.75rem;
+  --text-3xl--line-height: 2.125rem;
+  --text-3xl--letter-spacing: -0.02em;
+  --text-display: 1.75rem;
+  --text-display--line-height: 2.125rem;
+  --text-display--letter-spacing: -0.02em;
+  --radius: var(--radius-md);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --shadow-float: var(--shadow-float);
+  --shadow-notice: var(--shadow-notice);
+  --shadow-raised: var(--shadow-raised);
+  --spacing-section: var(--space-section);
+  --spacing-block: var(--space-block);
+  --spacing-inline: var(--space-inline);
+  --ease-spring: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --default-transition-timing-function: cubic-bezier(.2, .8, .2, 1);
+  --ease-enter: var(--ease-enter);
+  --ease-exit: var(--ease-exit);
+  --ease-move: var(--ease-move);
+  --ease-emphasis: var(--ease-emphasis);
+  --default-transition-duration: var(--duration-quick);
+  --animate-fadeIn: fadeIn var(--duration-quick) var(--ease-enter);
+  --animate-scaleIn: scaleIn var(--duration-standard) var(--ease-enter);
+  --animate-slideInRight: slideInRight var(--duration-standard) var(--ease-enter);
+  --animate-flyIn: flyIn var(--duration-quick) var(--ease-enter);
+
+  @keyframes fadeIn {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  @keyframes scaleIn {
+    0% { opacity: 0; transform: scale(0.96); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes flyIn {
+    0% { opacity: 0; transform: translateX(-4px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes slideInRight {
+    0% { opacity: 0; transform: translateX(1.5rem); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+}

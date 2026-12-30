@@ -1,0 +1,76 @@
+/* SourceTile: one source in the Add data picker. A bordered surface button:
+   glyph and name on top, the state at the bottom. The picked tile takes the
+   ink border (never the accent); green is only the connected dot. Plain CSS
+   on the tokens. */
+.strata-source-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: .5rem;
+}
+.strata-source-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: .375rem;
+  min-width: 0;
+  position: relative;
+  min-height: 5.5rem;
+  margin: 0;
+  padding: .75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: calc(var(--radius-lg) * var(--s-corner-span, 1.5));
+  corner-shape: squircle;
+  background-color: var(--bg-surface);
+  color: var(--fg);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.strata-source-tile:hover { border-color: var(--border-hover); background-color: color-mix(in srgb, var(--fg) 2%, var(--bg-surface)); }
+.strata-source-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.strata-source-tile[data-selected] { background-color: var(--accent-weak); }
+.strata-source-tile[aria-disabled="true"] { cursor: default; }
+.strata-source-tile[data-state="coming-soon"] { background-color: transparent; border-style: dashed; }
+.strata-source-tile[data-state="coming-soon"]:hover { border-color: var(--border-subtle); background-color: transparent; }
+.strata-source-tile[data-state="coming-soon"] :is(.strata-source-tile__name, .strata-source-tile__icon) { color: var(--fg-muted); }
+.strata-source-tile__head { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.strata-source-tile__icon { display: inline-flex; flex-shrink: 0; color: var(--fg); }
+.strata-source-tile__icon > svg { width: 1.25rem; height: 1.25rem; }
+.strata-source-tile__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; font-weight: 500; line-height: 1.25rem; }
+.strata-source-tile__meta { color: var(--fg-muted); font-size: .75rem; line-height: 1rem; }
+.strata-source-tile__status {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  margin-top: auto;
+  color: var(--fg-muted);
+  font-size: .75rem;
+  line-height: 1rem;
+}
+.strata-source-tile:is([data-state="connect"], [data-state="sign-in"], [data-state="ask-admin"], [data-state="set-up"]) .strata-source-tile__status { color: var(--fg); font-weight: 500; }
+.strata-source-tile[data-state="error"] .strata-source-tile__status { color: var(--tone-danger-fg); }
+.strata-source-tile__arrow { width: .75rem; height: .75rem; transition: transform var(--duration-quick, 120ms) var(--ease, ease); }
+.strata-source-tile:hover .strata-source-tile__arrow { transform: translateX(2px); }
+.strata-source-tile__spin { width: .75rem; height: .75rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .strata-source-tile__spin { animation: strata-source-spin 1s linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strata-source-tile__arrow { transition: none; }
+}
+@keyframes strata-source-spin { to { transform: rotate(360deg); } }
+.strata-source-tile__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (forced-colors: active) {
+  .strata-source-tile[data-selected] { border: 2px solid Highlight; }
+  .strata-source-tile:focus-visible { outline-color: Highlight; }
+}

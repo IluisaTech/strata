@@ -1,0 +1,576 @@
+# Strata
+
+> The Iluisa design language as one package (`@iluisa/strata` 0.4.0): tokens, a React component kit, its CSS, a Tailwind preset, and rails that enforce the taste rules. Use it to build product UI in this design language without being told how.
+
+Read TASTE.md before writing UI; read the card of every component you use. Generated from the package sources; do not edit.
+
+## Get started
+
+Strata needs React 18 (React 19 is not supported yet) and Tailwind 3. Do all eight steps before writing UI, or the kit renders unstyled and `confirmDialog` opens nothing.
+
+1. Create a React 18 app. create-vite 6.1.1 is the last release that scaffolds React 18; later ones scaffold React 19 and TypeScript 6.1 or later, which the kit and its lint parser do not support yet, so `npm install` stops with ERESOLVE. Skip this step in an existing React 18 app.
+
+```sh
+npm create vite@6.1.1 my-app -- --template react-ts
+cd my-app
+```
+
+2. Install.
+
+```sh
+npm install @iluisa/strata lucide-react
+npm install -D tailwindcss@3 postcss
+```
+
+3. Point Tailwind at the kit. A preset's `content` is not merged into yours: spread it.
+
+`tailwind.config.cjs`:
+
+```js
+const strata = require('@iluisa/strata/tailwind');
+
+module.exports = {
+  presets: [strata],
+  // A preset's content is not merged into yours: spread it, or Tailwind never sees the kit's classes.
+  content: [...strata.content, './index.html', './src/**/*.{ts,tsx}'],
+};
+```
+
+`postcss.config.cjs`:
+
+```js
+module.exports = { plugins: { tailwindcss: {} } };
+```
+
+4. The kit's CSS comes before the Tailwind layers. Replace the template's `src/index.css` with this file (its body styles centre the page), and delete `src/App.css`.
+
+```css
+@import '@iluisa/strata/css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+```
+
+5. Mount `KitProvider`, `DialogHost` and `ToastRegion` once, at the root, in `src/main.tsx`. Examples never mount their own.
+
+```tsx
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { DialogHost, KIT_DEFAULTS, KitProvider, ToastRegion } from '@iluisa/strata/kit';
+import './index.css';
+import App from './App';
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    {/* The one seam to your product: links, error facts, strings. Start from the defaults. */}
+    <KitProvider value={KIT_DEFAULTS}>
+      <App />
+      {/* Where confirmDialog(…) opens. Mount it once. */}
+      <DialogHost />
+      {/* The toast stack, for pushToast(…) and useNotice(). Mount it once. */}
+      <ToastRegion />
+    </KitProvider>
+  </StrictMode>,
+);
+```
+
+`KitProvider` is the one seam to your product. Its `value` is a `KitConfig`: start from `KIT_DEFAULTS` and override what differs: `Link` (your router's link), `errorFacts` and `errors` (how a failure is described), `openTrace`, `strings` (the kit's own words), `timing` (the loading clock) and `properNouns` (see "Your product's words"). It takes that `value` and `children`; a component reads the value back with `useKit()`.
+
+6. Frame the app in `src/App.tsx`: your app renders the one `<main id="main-content">` with the page gutter, and every routed screen is a `PageShell` inside it. The kit ships no app frame of its own.
+
+```tsx
+import { Button, PageHeading, PageShell, confirmDialog } from '@iluisa/strata/kit';
+
+export default function App() {
+  const remove = async () => {
+    const ok = await confirmDialog({
+      title: 'Delete media-prod?',
+      body: 'The bucket and its 1,204 objects are removed. This cannot be undone.',
+      confirmLabel: 'Delete bucket',
+      tone: 'danger',
+      requireText: 'media-prod',
+    });
+    if (ok) {
+      // delete it
+    }
+  };
+  return (
+    <main id="main-content" className="p-8">
+      <PageShell label="Buckets">
+        <PageHeading title="Buckets" action={<Button variant="primary">Create a bucket</Button>} />
+        <Button variant="danger" onClick={remove}>Delete media-prod…</Button>
+      </PageShell>
+    </main>
+  );
+}
+```
+
+An app whose own sidebar should draw a `SectionBand`'s sections provides `SectionBandHost` (a context whose value is `{ adopt(band) => cleanup }`) around the app and passes `adoptable` on the band.
+
+7. Lint with the rails (ESLint 8.57 or 9, flat config). If the project already has an `eslint.config.js` (a Vite react-ts app does), keep it whole and add two lines: the import, and `tasteConfig({ files: ['src/**/*.{ts,tsx}'] })` as the last entry of its `tseslint.config(…)` call or its exported array. Replacing the file drops the project's own rules, such as react-hooks.
+
+```js
+// Your eslint.config.js: keep every line, add the two below
+import { tasteConfig } from '@iluisa/strata/rails/eslint'
+// …your existing imports
+
+export default tseslint.config(
+  // …your existing blocks, unchanged
+  tasteConfig({ files: ['src/**/*.{ts,tsx}'] }),
+)
+```
+
+Your product's names keep their capitals once the rails know them: `tasteConfig({ files: ['src/**/*.{ts,tsx}'], properNouns: ['Acme Cloud'] })`, the same list you give `KitProvider` as `properNouns` ("Your product's words"). Until then T-07 (sentence case) reports "Open Acme Cloud".
+
+Only if the project has no `eslint.config.js`, install ESLint and write this file:
+
+```sh
+npm install -D eslint@9 @typescript-eslint/parser@8
+npx eslint src
+```
+
+```js
+// eslint.config.js (ESLint 8.57 or 9, flat config, "type": "module")
+import { tasteConfig } from '@iluisa/strata/rails/eslint'
+
+// tasteConfig() is one flat-config block: the parser, the plugin and the rules.
+export default [tasteConfig()]
+```
+
+Then check the types. Your project's type-check passes: `npm run build`. In a Vite app (project references) that is `tsc -b && vite build`, or run `npx tsc -b`; `npx tsc --noEmit` checks nothing there, because the root `tsconfig.json` only references the others. In a project with one `tsconfig.json` and its own `include`, `npx tsc --noEmit` is the check.
+
+Then check accessibility in your tests. Your screens' tests run the kit's accessibility checks from `@iluisa/strata/kit/testing` (install `axe-core` as a dev dependency): `expect(await axeCheck(container)).toEqual([])` fails on serious and critical axe findings, `focusableInsideAriaHidden(container)` finds a tab stop a screen reader is told is not there, and `labelInNameMismatches(container)` finds a control whose name does not contain the words it shows. They need a DOM test environment: Vitest or Jest with jsdom or happy-dom (for Vitest, `npm i -D vitest jsdom @testing-library/react`, and `// @vitest-environment jsdom` as the test file's first line or `test: { environment: 'jsdom' }` in `vitest.config.ts`). Under jsdom, `focusableInsideAriaHidden` is the check that catches a tab stop inside `aria-hidden`, which axe can miss there. Colour contrast, target size and reflow need a real browser: run axe there too (the same `axeCheck` with `{ layout: true }`, which does not work under jsdom).
+
+```tsx
+// @vitest-environment jsdom
+import { axeCheck, focusableInsideAriaHidden, labelInNameMismatches } from '@iluisa/strata/kit/testing';
+
+it('the settings screen is accessible', async () => {
+  const { container } = render(<Settings />);
+  expect(await axeCheck(container)).toEqual([]);
+  expect(focusableInsideAriaHidden(container)).toEqual([]);
+  expect(labelInNameMismatches(container)).toEqual([]);
+});
+```
+
+A screen that calls `confirmDialog` (or raises a toast) needs the app root's hosts in its test too: render it inside `KitProvider` with one `DialogHost` (and a `ToastRegion` for toasts), or the dialog never opens. Between tests, `cleanup()` unmounts the screen (Vitest does not do it for you without `globals: true`), and `__resetDialogsForTests()` and `__resetToastsForTests()` from `@iluisa/strata/kit/testing` drop a confirm or toast still queued. The test runs in jsdom: its first line, `// @vitest-environment jsdom`, says so (or set `test: { environment: 'jsdom' }` in `vitest.config.ts` for every test); without it `render` fails with "document is not defined". Under jsdom, axe logs "Not implemented: HTMLCanvasElement.prototype.getContext"; that is noise, and the check still runs.
+
+```tsx
+// @vitest-environment jsdom
+// src/App.test.tsx, beside the Get started screen in src/App.tsx
+import type { ReactNode } from 'react';
+import { afterEach, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { DialogHost, KIT_DEFAULTS, KitProvider } from '@iluisa/strata/kit';
+import { __resetDialogsForTests, __resetToastsForTests, axeCheck } from '@iluisa/strata/kit/testing';
+import App from './App';
+
+const renderApp = (ui: ReactNode) =>
+  render(<KitProvider value={KIT_DEFAULTS}>{ui}<DialogHost /></KitProvider>);
+
+afterEach(() => { cleanup(); __resetDialogsForTests(); __resetToastsForTests(); });
+
+it('asks before it deletes a bucket', async () => {
+  renderApp(<App />);
+  fireEvent.click(screen.getByRole('button', { name: 'Delete media-prod…' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Delete media-prod?' });
+  expect(await axeCheck(dialog)).toEqual([]);
+});
+```
+
+8. Dark mode: the kit's dark theme follows a `dark` class on `<html>` (the preset sets `darkMode: 'class'`). For dark always, write `<html class="dark">` in `index.html`; to follow the system setting:
+
+```ts
+// src/main.tsx, before createRoot: dark when the system is dark
+const dark = window.matchMedia('(prefers-color-scheme: dark)');
+const applyTheme = () => document.documentElement.classList.toggle('dark', dark.matches);
+applyTheme();
+dark.addEventListener('change', applyTheme);
+```
+
+## How to pick a component
+
+1. Start from the core set below: 64 names, of which 58 ship today and 6 are planned (each names the export to use until it ships). A specialist is for a job the core does not cover.
+2. Never hand-roll markup a kit component covers (T-14): no raw `<button>`, `<table>`, `<input>`, `<select>`, `<textarea>`, `<details>`, `<dialog>`, `<progress>`; no hand-bordered box (T-15).
+3. Never use a folded name (T-16). The table at the end maps each to its replacement.
+4. Every data component takes `state` (T-17); errors pass the thrown value (T-18).
+5. Apply the taste rules (TASTE.md). When two rules disagree, the later, narrower one wins inside its scope.
+6. Run the rails (Get started, step 7): `tasteConfig()` is one flat-config block, not an array, added as the last entry of the project's existing `eslint.config.js`; only a project with none writes `export default [tasteConfig()]`. Every message is `T-xx: <rule>. Use <right pattern>.`
+
+## Page patterns
+
+- **Sections stack with a gap.** A page is a stack of `Section`s inside `<div className="space-y-section">` (2rem apart). A `Section` adds no outer margin of its own, so siblings without that wrapper touch.
+- **A settings page** (T-27, T-29): `<PageShell className="page-content-read space-y-section">` (48rem, left-aligned, 2rem under the heading), a `PageHeading`, then a form whose groups stack in `space-y-section` too. A group of fields saved together is a `FormSection` (a `fieldset` whose legend names the group); `Section weight="legend"` is only a quiet label over a few facts. Every control in the form waits for Save, so a yes/no is a `Checkbox`; a `Switch` takes effect the moment it flips and belongs outside a form with Save. A list of records (sessions, tokens) is a boxed `List`. The form ends with `FormActions`.
+
+```tsx
+import { useState } from 'react';
+import { Button, Checkbox, FormActions, FormSection, PageHeading, PageShell, TextField } from '@iluisa/strata/kit';
+
+export function SettingsPage() {
+  const [name, setName] = useState('Payments');
+  const [sleep, setSleep] = useState(true);
+  return (
+    <PageShell className="page-content-read space-y-section">
+      <PageHeading title="Settings" />
+      <form className="space-y-section" onSubmit={(e) => e.preventDefault()}>
+        <FormSection title="General">
+          <TextField label="Name" value={name} onChange={setName} />
+        </FormSection>
+        <FormSection title="Idle">
+          <Checkbox checked={sleep} onChange={setSleep} label="Sleep after 30 minutes idle" />
+        </FormSection>
+        <FormActions cancel={<Button>Cancel</Button>} primary={<Button variant="primary" type="submit">Save</Button>} />
+      </form>
+    </PageShell>
+  );
+}
+```
+
+- **A list page** (T-29) fills the width: no `page-content-read`, no `max-w-*`. `<PageShell className="space-y-section">`, a `PageHeading` with the one primary action, then the page's one `DataTable` with `height="fill"` and its `empty` message (no second primary: the heading has it). A row opens its object: `rowHref` makes the name a real link (new tab, copy link) and `onRowClick` is your router's navigate; the last column is a row-actions `Menu` named "Actions for" and the row's name, whose clicks and keys stay its own.
+
+```tsx
+import { MoreHorizontal } from 'lucide-react';
+import { Button, DataTable, Menu, NameCell, PageHeading, PageShell, StateMessage, StatusTag, type Column } from '@iluisa/strata/kit';
+
+type Service = { id: string; name: string; env: string; state: 'ready' | 'pending' | 'failed' };
+
+const SERVICES: Service[] = [
+  { id: 'svc-1', name: 'payments', env: 'prod', state: 'ready' },
+  { id: 'svc-2', name: 'notifier', env: 'staging', state: 'pending' },
+];
+
+export function ServicesPage({ onOpen }: { onOpen: (id: string) => void }) {
+  const columns: Column<Service>[] = [
+    { key: 'name', header: 'Name', flex: true, render: (s) => <NameCell name={s.name} sub={s.env} /> },
+    { key: 'state', header: 'State', width: '9rem', render: (s) => <StatusTag state={s.state} /> },
+    {
+      key: 'actions',
+      header: <span className="sr-only">Actions</span>,
+      width: '3rem',
+      align: 'right',
+      render: (s) => (
+        <Menu
+          variant="ghost"
+          size="icon-sm"
+          align="end"
+          aria-label={`Actions for ${s.name}`}
+          icon={<MoreHorizontal aria-hidden className="h-4 w-4" />}
+          items={[{ label: 'Restart', onSelect: () => {} }]}
+        />
+      ),
+    },
+  ];
+  return (
+    <PageShell className="space-y-section">
+      <PageHeading title="Services" action={<Button variant="primary">Create a service</Button>} />
+      <DataTable
+        caption="Services"
+        columns={columns}
+        rows={SERVICES}
+        rowKey={(s) => s.id}
+        rowHref={(s) => `/services/${s.id}`}
+        onRowClick={(s) => onOpen(s.id)}
+        empty={<StateMessage kind="empty" compact what="No services yet." />}
+        height="fill"
+      />
+    </PageShell>
+  );
+}
+```
+
+- **A detail page** fills the width too: `<PageShell className="space-y-section">`, so the first `Section` sits 2rem under the `PageHeading` that names the object, and each section after it 2rem further. Facts are `KeyValues`; a list of records is a `DataTable` inside its `Section`.
+
+```tsx
+import { Button, DataTable, KeyValue, KeyValues, PageHeading, PageShell, Section, StatusTag } from '@iluisa/strata/kit';
+
+const DEPLOYS = [{ id: 'd-2', commit: 'a41c9e0', when: '2 hours ago' }, { id: 'd-1', commit: '7be03d2', when: 'Yesterday' }];
+
+export function ServicePage() {
+  return (
+    <PageShell className="space-y-section">
+      <PageHeading title="payments" description="Takes card payments for checkout." explain="inline" action={<Button>Restart</Button>} />
+      <Section title="Overview">
+        <KeyValues>
+          <KeyValue label="State"><StatusTag state="ready" /></KeyValue>
+          <KeyValue label="Environment">prod</KeyValue>
+          <KeyValue label="Replicas">3</KeyValue>
+        </KeyValues>
+      </Section>
+      <Section title="Recent deploys">
+        <DataTable
+          caption="Recent deploys"
+          rows={DEPLOYS}
+          rowKey={(d) => d.id}
+          columns={[
+            { key: 'commit', header: 'Commit', flex: true, mono: true, render: (d) => d.commit },
+            { key: 'when', header: 'Deployed', width: '10rem', render: (d) => d.when },
+          ]}
+        />
+      </Section>
+    </PageShell>
+  );
+}
+```
+
+- **A disabled control says why.** `Button` and a `Toolbar` action take `disabledReason`; a `Menu` item takes `reason` (a muted line under its label). On a `Button`, `reasonShown` (you draw the reason elsewhere; it stays in a tooltip), `reasonOnScreen` (you draw it right by the button; no tooltip) and `reasonDescribed` (your own `aria-describedby` already carries it) only say where the words already are. A page's main action off for a reason the reader must know first is `PageHeading reason`.
+
+## Your product's words
+
+Three lists only you know. Until you give them, the rails report no codename and no banned word, and keep the capitals of the built-in vendor names only. The copy rules read JSX text, copy attributes (`label`, `title`, `placeholder` …) and `label`/`title` properties; a string in a plain constant is not checked.
+
+- **Product names** keep their capitals mid-sentence. One list feeds both places: `KitConfig.properNouns` (the runtime: `StateMessage kind="unconfigured"` keeps "Set up Billing") and `tasteConfig({ properNouns })` (the lint: T-07 sentence case). Keep it in one file, `product-names.json` at the project root, and read it in both.
+- **Codenames** (`strata/no-codename`, T-08): internal service names a reader does not know. Matched as whole words in any case ("Open atlas"), except a lower-case word after an article or a possessive ("Upload an atlas"), which is the common noun. The codename gets T-08; the rest of the string is still checked for T-07 ("Open Atlas Settings" gets both), whether you set the rule through `tasteConfig({ rules })` or in a `{ rules }` block of its own. Never list your product name as a codename.
+- **Banned words** (`strata/banned-words`, T-09): words your product never uses, each with the word to use instead. `use` is printed as written after "Use ", so put the quotes in it: `{ word: 'master', use: '"main"' }` ends the message with Use "main".
+
+```json
+["Acme", "Acme Cloud"]
+```
+
+In `src/main.tsx`:
+
+```tsx
+import PRODUCT_NAMES from '../product-names.json';
+
+<KitProvider value={{ ...KIT_DEFAULTS, properNouns: PRODUCT_NAMES }}>
+```
+
+In `eslint.config.js`, the `tasteConfig` entry becomes:
+
+```js
+import { readFileSync } from 'node:fs';
+
+const PRODUCT_NAMES = JSON.parse(readFileSync(new URL('./product-names.json', import.meta.url), 'utf8'));
+
+tasteConfig({
+  files: ['src/**/*.{ts,tsx}'],
+  properNouns: PRODUCT_NAMES,
+  rules: {
+    'strata/no-codename': ['error', { names: ['Atlas', 'Nimbus'] }],
+    'strata/banned-words': ['error', { words: ['whitelist', { word: 'master', use: '"main"' }] }],
+  },
+}),
+```
+
+## Docs
+
+- [Taste rules](TASTE.md): the numbered rules (T-xx), wrong vs right, scope, what each refines, and how it is enforced.
+- [Everything in one file](llms-full.txt): this index, the rules and every card.
+
+## Core components
+
+- [Button](llms/components/button.md): Anything a person presses to make something happen; LinkButton is the same shape when the press navigates.
+- [Menu](llms/components/menu.md): A list of actions on a trigger: a button, or a right-click on a region. Items as data or as MenuItem children.
+- [Toolbar](llms/components/toolbar.md): A row of actions above a table or an editor: the first few as buttons, the rest in one ⋯ menu.
+- [FormActions](llms/components/form-actions.md): The one footer of a form or dialog: a destructive action on the left, Cancel then the primary on the right.
+- [CopyButton](llms/components/copy-button.md): Copies a value to the clipboard and says so; a glyph beside a value, or "Copy" on a control row.
+- [Field](llms/components/field.md): A label, its control, help and an error, in one block; Input, Textarea and FileInput are the controls, TextField the common pair in one call.
+- [Input](llms/components/input.md): A one-line text or search box in the house style, inside a Field for its label, help and error.
+- [NumberInput](llms/components/number-input.md): A number with its unit and limits, typed or stepped with the arrow keys.
+- [DateInput](llms/components/date-input.md): A date typed by segment or picked from a calendar; the value is an ISO date.
+- [DateRangeInput](llms/components/date-range-input.md): A from–to period, typed or picked on two months, with presets; the value is two ISO dates.
+- [TimeInput](llms/components/time-input.md): A time of day typed by segment; the value is HH:mm, or HH:mm:ss with seconds.
+- [TimeZoneSelect](llms/components/time-zone-select.md): An IANA time zone, found by city or by offset.
+- [TimeRangePicker](llms/components/time-range-picker.md): The time window of logs, metrics, traces or analytics: quick ranges, now-6h or exact instants, the zone and auto-refresh.
+- [Calendar](llms/components/calendar.md): One month of days to pick one from, drawn in the page; the value is an ISO date.
+- [Select](llms/components/select.md): One value from a short, fixed list: the kit's own button and list, never the operating system's popup, over a real select that submits, resets and validates with the form.
+- Combobox (planned): today use `SearchSelect / Listbox` ([card](llms/components/search-select.md)).
+- [Checkbox](llms/components/checkbox.md): A yes/no choice that is saved with the form, or one row of a multi-select list.
+- [RadioGroup](llms/components/radio-group.md): A set of radios named like a field label, with one help line and one error for the whole choice.
+- [Switch](llms/components/switch.md): An on/off setting that takes effect the moment it flips, with no Save button.
+- [Slider](llms/components/slider.md): A number chosen by feel inside a range, with the exact number, − and + beside it (SliderField); Slider is the track alone.
+- [FileInput](llms/components/file-input.md): A file handed to the product: one drop well that is the native file input, with a preview of what was chosen.
+- [Tabs](llms/components/tabs.md): Peer sections of one object, one shown at a time; TabPanel holds each section.
+- [SegmentedControl](llms/components/segmented-control.md): Two to four lenses on the same data, all visible, one on.
+- [StatusTag](llms/components/status-tag.md): What state a thing is in: a dot and a word, both from the one status map.
+- Tag (planned): today use `TypeTag` ([card](llms/components/type-tag.md)).
+- [Meter](llms/components/meter.md): How much of a limit is used, with the figure in words beside the bar.
+- [Progress](llms/components/progress.md): How far along a piece of work is: a bar or a spinner, determinate with a value, with time left.
+- [StatusBar](llms/components/status-bar.md): A set counted by state in one bar, with a dot, word and count legend that can filter.
+- [UnitGrid](llms/components/unit-grid.md): Every node, GPU or slot of a set, each in its state's tone, with a legend that counts them.
+- [DataTable](llms/components/data-table.md): Records in rows and columns: sort, select, open, with loading, empty and error built in.
+- [List](llms/components/list.md): Records as rows with one action each. Presets fill the lead for attention, checks, diffs and feeds; it groups, reorders and draws its own states.
+- [KeyValues](llms/components/key-values.md): Facts about one thing, each a label and a value.
+- [DotFacts](llms/components/dot-facts.md): Two to five short facts in one line, split by dots.
+- [IdMeta](llms/components/id-meta.md): An ID in mono, shortened to fit, with a copy button.
+- CodeBlock (planned): today use `CommandBlock` ([card](llms/components/command-block.md)).
+- [LogView](llms/components/log-view.md): Log lines with time, level and facets to filter by.
+- [StatTile](llms/components/stat-tile.md): A headline figure with its label and one line of context.
+- [LineChart](llms/components/line-chart.md): Values over time or over a number line: one or many series, steps, areas, stacks, references and markers.
+- [BarChart](llms/components/bar-chart.md): Totals per day or per category, stacked or grouped, upright or across.
+- [PageShell](llms/components/page-shell.md): One routed screen inside your app's one main: a section that holds exactly one h1. StandalonePage is the main of a page drawn without the app frame.
+- [PageColumn](llms/components/page-column.md): Your app renders one `<main id="main-content">` with the page gutter (the app frame); every routed screen is a `PageShell` inside it: a section with exactly one `h1`. `StandalonePage` is the `main` of a page drawn without the app frame (sign-in, consent). `HeadingLevel` lets a frame decide the level its pages' `PageHeading` renders at.
+- [PageHeading](llms/components/page-heading.md): The one header of a page: its title, one line of description, its meta and its actions.
+- [Breadcrumbs](llms/components/breadcrumbs.md): The way back from an object to its parents, the app first; a long trail folds its middle into a menu.
+- [Section](llms/components/section.md): A titled part of a page: heading, count, status and actions over its content. The level comes from where it sits; weight is how loud it is.
+- [Surface](llms/components/surface.md): A box: no frame, bordered or sunken, optionally titled, optionally the whole box as the target.
+- [ReadoutSplit](llms/components/readout-split.md): A list on the left and the chosen row's readout on the right, so the list stays in view.
+- [Disclosure](llms/components/disclosure.md): The paragraph behind a page's one sentence, one click away and closed by default.
+- [StateMessage](llms/components/state-message.md): The one message for a region with nothing to show: empty, nothing matches, failed, refused, not set up, or off. What, why, who can fix it, one action.
+- [AsyncRegion](llms/components/async-region.md): One read in its states (failed, loading, refreshing, empty, data) on the kit clock, handed to the kit components inside.
+- [Callout](llms/components/callout.md): One sentence about the whole surface, in a tone, on an evenly framed panel with a light tint.
+- [InlineError](llms/components/inline-error.md): The error surface at the size of a form, a card footer or a dashboard panel.
+- [Toast](llms/components/toast.md): A passing acknowledgement, bottom end on a desktop by default, at most three, the newest in front: success and info leave after six seconds, a failure stays.
+- [Dialog](llms/components/dialog.md): A modal form, or a confirm that asks one question and can make the reader type the name first. Open one from code with confirmDialog.
+- [Drawer](llms/components/drawer.md): A side panel over a readable page, for a form or a record beside the list it came from.
+- [Popover](llms/components/popover.md): A small floating surface that belongs to the button that opened it.
+- [Tooltip](llms/components/tooltip.md): A short text on hover and keyboard focus, for a glyph button or a truncated value.
+- NavList (planned): today use `NavItem` ([card](llms/components/section-band.md)).
+- [SectionBand](llms/components/section-band.md): The band of an app's sections under its header, each a link with its own URL.
+- [Pager](llms/components/pager.md): Previous, next and the page number, under a list too long to show at once.
+- [Stepper](llms/components/stepper.md): The steps of a flow in order, where the person is, and what they answered so far.
+- Tree (planned): today use `List` ([card](llms/components/list.md)).
+- [Kbd](llms/components/kbd.md): A keyboard shortcut drawn as keys (⌘K on a Mac, Ctrl+K elsewhere) and read as words.
+- [Avatar](llms/components/avatar.md): A person, or an agent acting for a person, as a picture or initials beside their name.
+- InlineEdit (planned): today use `Input with Button` ([card](llms/components/input.md)).
+
+## Specialist components
+
+- [ActionRow](llms/components/action-row.md): A list row that opens something, with its own small actions beside the target (Open and Unpin), never inside it.
+- [AppFrame](llms/components/app-frame.md): Another app shown inside this one, sandboxed, with only the permissions its owner approved.
+- [BrandMark](llms/components/brand-mark.md): Which outside system a row is about (a connector, an identity provider), as its mark, before any word is read.
+- [CallControls](llms/components/call-controls.md): The call's control row: microphone and camera with their device menus, share, reactions, captions, chat, people, more and Leave.
+- [CallGrid](llms/components/call-grid.md): Everyone in a call laid out to fit: a grid, a gallery of up to 49, or a share on the stage with the people in a strip.
+- [CallTranscriptPanel](llms/components/call-transcript-panel.md): The live transcript beside a call: lines grouped by speaker run, following the newest unless you scroll back.
+- [CaptionsOverlay](llms/components/captions-overlay.md): Live captions along the foot of the stage: the last few lines, each with its speaker, the line still being said drawn lighter.
+- [CollapsiblePane](llms/components/collapsible-pane.md): A pane of details docked beside the content while its container has room, and a button opening it in a drawer when it does not.
+- [CommandBlock](llms/components/command-block.md): A command (or a DNS record) to run elsewhere, with Copy, an optional download and a note.
+- [CommandPalette](llms/components/command-palette.md): Find and run anything from one box; each source fills its own group.
+- [DataGrid](llms/components/data-grid.md): A sheet of cells over a whole dataset: drawn a window at a time, edited in place, saved together.
+- [DictationButton](llms/components/dictation-button.md): The microphone beside a text box: start, the take running with its level and time, then stop or cancel while the words are written.
+- [EffectInterval](llms/components/effect-interval.md): A variant’s effect against the control: the estimate, its interval and where it sits against no change, in words and on a line through zero.
+- [EmojiPicker](llms/components/emoji-picker.md): The emoji panel behind Add reaction and a message box's emoji button: search by shortcode, frequently used, then every group.
+- [ErrorState](llms/components/error-state.md): A region that failed to load, drawn where the content would have been, with Retry and the details behind a disclosure.
+- [EventCalendar](llms/components/event-calendar.md): Events on a day or week time grid, overlaps side by side and a line at now, or a month grid with "N more".
+- [FilePickButton](llms/components/file-pick-button.md): A button that opens the file chooser and hands over the picked files, nothing else: a paperclip in a message box, "Upload" in a toolbar.
+- [FormatBar](llms/components/format-bar.md): Format selected words or link them to a page.
+- [FreeBusyStrip](llms/components/free-busy-strip.md): When the people in a meeting are busy on one day, the chosen slot outlined and the times everyone is free to pick.
+- [GeoMap](llms/components/geo-map.md): Places and areas on a map, reached by keyboard and screen reader through Find and a summary of the view.
+- [HeatOverlay](llms/components/heat-overlay.md): Where people clicked inside an element, drawn over it in one hue, with a table of regions one press away.
+- [Image](llms/components/image.md): A picture from this app's own media: a fixed shape while it loads, a dark version, a caption.
+- [LabelChip](llms/components/label-chip.md): A label a person put on something: a coloured dot and its name on a quiet chip, in nine named colours.
+- [LinkRow](llms/components/link-row.md): One linked item on one line: icon, title in ink, muted facts, status at the end, a remove button outside the link.
+- [Listbox](llms/components/listbox.md): A button that opens a list of options that are more than their labels: a hint, an icon, a disabled reason.
+- [Markdown](llms/components/markdown.md): Written content in the house type: a README, a description, a comment.
+- [MarkdownEditor](llms/components/markdown-editor.md): A word processor whose document is Markdown: people write as in Word or Google Docs and never see the syntax; the value is the Markdown text.
+- [MessageList](llms/components/message-list.md): A conversation's scrolling timeline: a live log of message rows with day dividers and a "New" pill above the first unread one.
+- [MessageRow](llms/components/message-row.md): One message in a conversation: avatar, author, time and body, with a hover toolbar; follow-on messages fold into compact rows.
+- [MessageSkeleton](llms/components/message-skeleton.md): Placeholder messages the shape of real ones, for the first load of a conversation.
+- [OutlineTree](llms/components/outline-tree.md): Reorder the layers of a page within and between regions.
+- [Page blocks](llms/components/page-blocks.md): Render a page and its shared parts from a registered set of blocks.
+- [ParticipantsPanel](llms/components/participants-panel.md): The people in a call: the lobby to admit, raised hands in order, then everyone by role, with a host's menu per person.
+- [PersonFilter](llms/components/person-filter.md): A filter chip for one person ("From: anyone") that opens a people search, beside the other filter chips.
+- [PresenceDot](llms/components/presence-dot.md): Whether a person is here: filled for active, hollow for away, nothing for offline or unknown; PresenceBadge pins it to an avatar.
+- [QuickPick](llms/components/quick-pick.md): Pick one value from one typed list in a modal box, with the current value marked; the command palette's engine with one source.
+- [Radio](llms/components/radio.md): One choice out of two to five, all visible, each with room for a line of help.
+- [ReactionBar](llms/components/reaction-bar.md): The emoji counts under a message, each a toggle for your own, with an add-reaction menu.
+- [SearchSelect](llms/components/search-select.md): A searchable picker for one value from a long or loaded list; MultiSearchSelect picks several.
+- [SectionDisclosure](llms/components/section-disclosure.md): Optional detail behind a titled toggle; closed content is unmounted, so its reads start when it opens.
+- [SettingRow](llms/components/setting-row.md): One setting on a settings page: name, help and "Now: value · source" on the left, the control on the right, flush or boxed.
+- [ShareStage](llms/components/share-stage.md): A presenter's screen or a live file on the stage, named for who shares it, with follow, let-others-edit and the people in a strip.
+- [ShortcutList](llms/components/shortcut-list.md): The body of a "Keyboard shortcuts" sheet: groups of shortcuts, each a description and its keys, filterable.
+- [Slot](llms/components/slot.md): A named element whose text, link, image, option, visibility or order can be edited or A/B/N tested without a release; the children are the default.
+- [SourceTile](llms/components/source-tile.md): One place data can come from, as a tile in the Add data picker; its state says what a pick does next.
+- [Sparkline](llms/components/sparkline.md): A small trend, inline beside a number or a row label.
+- [SplitPane](llms/components/split-pane.md): Content and a side pane with a separator the person drags or moves with the arrow keys.
+- [TimelineRows](llms/components/timeline-rows.md): A timeline of dated items: a name column, a bar from start to end over the weeks, today marked.
+- [Timestamp](llms/components/timestamp.md): When something happened: "3 min ago", with the exact time and zone on hover and focus.
+- [ToggleChips](llms/components/toggle-chips.md): A row of chips that filter a list; several can be on, or exactly one with single.
+- [TypeTag](llms/components/type-tag.md): What a thing is: a kind, a protocol, a scope, in a quiet neutral tag.
+- [TypingIndicator](llms/components/typing-indicator.md): The quiet line under a message box that says who is typing; it holds its height, and can say a connection state when nobody types.
+- [useAction](llms/components/action.md): Every save, delete and run the same way: one at a time, optimistic with rollback, the kit's toasts, and Undo.
+- [useListState](llms/components/list-state.md): One shape for a list's search, filters, sort, page and selection, taken by DataTable in one prop, with SelectionBar for "Select all" and bulk actions.
+- [usePersistedState](llms/components/persisted-state.md): A person's own choice kept across visits (a collapsed panel, a density), versioned, validated, and safe when storage is blocked.
+- [useUnsavedChanges](llms/components/unsaved-changes.md): Changes not applied are never lost without a question: closing the tab, a link and your own Close all ask first.
+- [useUrlState](llms/components/url-state.md): State that belongs in the address (a tab, a filter, a sort, a page, a map view), typed by a codec, with defaults left out of the link.
+- [VideoTile](llms/components/video-tile.md): One person in a call: their camera, their screen or their avatar, with a name plate that carries the level meter or the muted glyph.
+
+## Taste rules
+
+- T-01 Colour is a role (lint: strata/colour-role)
+- T-02 Green means status, and only status (lint: strata/green-is-status)
+- T-03 Six tones, chosen by meaning (review)
+- T-04 A status takes its colour from the one map (lint: strata/status-by-state)
+- T-05 One scale for type and spacing (lint: strata/type-scale)
+- T-06 No uppercase micro-labels (lint: strata/no-uppercase-label)
+- T-07 Sentence case (lint: strata/sentence-case)
+- T-08 No service codenames in labels (lint: strata/no-codename)
+- T-09 Words your product never uses (lint: strata/banned-words)
+- T-10 Radius by kind (review)
+- T-11 One elevation (lint: strata/one-elevation)
+- T-12 No dark: variants (lint: strata/no-dark-variant)
+- T-13 No hand-rolled focus rings (lint: strata/no-focus-ring)
+- T-14 Use the kit component when one covers the job (lint: strata/use-kit-element)
+- T-15 No hand-built chrome (lint: strata/no-handrolled-chrome)
+- T-16 Folded names are deprecated (lint: strata/no-folded)
+- T-17 One component, all its states (lint: strata/state-prop)
+- T-18 Errors show the thrown value; no browser dialogs (lint: strata/error-contract)
+- T-19 The kit formats dates and numbers (lint: strata/kit-format)
+- T-20 One page title, from PageHeading; section headings from Section (lint: strata/no-raw-heading)
+- T-21 The header stack (review)
+- T-22 Section navigation is SectionBand, never a control (lint: strata/no-control-as-nav)
+- T-23 One choice control per job (lint: strata/choice-control)
+- T-24 A drilled object drills the band; a tab-view object has tabs under its title (lint: strata/no-tabs-on-drilled)
+- T-25 The plane rule: most content sits on the canvas (review)
+- T-26 A top-level table is boxed (review)
+- T-27 Settings groups follow their content (review)
+- T-28 Reference pages may open with tiles and boxed sections (review)
+- T-29 Listings and detail pages fill the width (review)
+- T-30 Status before nouns (review)
+- T-31 Instance first (review)
+- T-32 Every destination in exactly one place (review)
+- T-33 Fewer descriptors (lint: strata/fewer-descriptors)
+- T-34 Buttons name the action; one primary per page (lint: strata/one-primary)
+- T-35 Destructive actions look and confirm alike (review)
+- T-36 A disabled action says why (lint: strata/disabled-reason)
+- T-37 Never ask for a raw id (lint: strata/no-raw-id-input)
+- T-38 Empty states teach the next step (review)
+- T-39 The kit draws loading, on the kit clock (lint: strata/kit-loading)
+- T-40 Mark example data once (review)
+- T-41 Configurators show choices, numbers and a live total (review)
+- T-42 Aim for the instrument look (review)
+- T-43 Weight follows importance (review)
+- T-44 Keep the depth when simplifying (review)
+- T-45 Nothing ships unseen (review)
+- T-46 Hooks before any early return (review)
+- T-47 Comments inside JSX are `{/* */}` (lint: strata/jsx-comment-text)
+- T-48 Chart series take the fixed palette (review)
+- T-49 Every class is a Strata class (lint: strata/known-classes)
+- T-50 Markdown renders through the kit (lint: strata/markdown-through-kit)
+- T-51 Another app is framed only through AppFrame (lint: strata/no-raw-iframe)
+- T-52 Every picture says what it shows (lint: strata/image-alt, strata/image-alt-wording)
+
+## Folded in 0.2.0 (never use)
+
+| Folded name | Use |
+|---|---|
+| `AttentionList` | `List preset="attention"` (`items` carry over; `title` becomes `label`.) |
+| `Card` | `Surface frame="none"` (Add `frame="none"`: a Surface draws its frame unless told not to.) |
+| `ChartCard` | `Surface title=… actions=…` (the expand view stays the caller's, in a Dialog.) |
+| `CheckList` | `List preset="checks"` (`state` → `check`; `detail` → `meta`.) |
+| `ClickableCard` | `Surface onClick=… selected=… density=…` (`onClick`, `selected` and `density` carry over unchanged.) |
+| `CopyCommandButton` | `CopyButton variant="text"` (`text` → `value`.) |
+| `DetailGrid` | `KeyValues` (a two-column page of sections is a layout, not a component: `grid gap-6 xl:grid-cols-2`.) |
+| `DetailGridFull` | `KeyValue span="full"` (A full-width row inside KeyValues: give it a `label`.) |
+| `DetailSection` | `Section title=… ruled` (`action` → `actions`.) |
+| `DiffRows` | `List preset="diff"` (`new \| edited \| removed` → `change: added \| changed \| removed`.) |
+| `EmptyState` | `StateMessage kind="empty"` (`message` becomes `what` and `hint` becomes `why`; `action` and `compact` carry over. No results for a filter is `kind="empty-filtered"` with `onClear`; inside a kit component, its `state="empty"`.) |
+| `MenuButton` | `Menu` (children as before, or `items` as data; `trigger="context"` for a right-click menu.) |
+| `Modal` | `Dialog kind="form"` (`open`, `title`, `onClose`, `size`, `footer`, `closeOnScrim`, `describedBy` and the children carry over.) |
+| `NotAvailable` | `StateMessage kind="unconfigured" gate={…}` (Pass the same `gate`; what it needs is shown as the `who` line, as before.) |
+| `OfferList` | `List` (an offer's facts go in `meta`, its pick in `action`.) |
+| `PageActions` | `Toolbar` (`primary` + `secondary[]` → `actions[]` with one `primary: true`.) |
+| `Panel` | `Surface title=… status=… actions=…` (`tag` moves into `status`; `plain` is `frame="none"`.) |
+| `ReorderList` | `List reorderable onReorder=…` (`onChange(items)` becomes `onReorder(ids)`, called with the new order of ids.) |
+| `ResourceCard` | `Surface href=… title=… status=…` (`title`, `href` and `status` carry over; the facts and summary become the body.) |
+| `SectionCard` | `Surface title=… description=… actions=…` (`action` → `actions`; `explain` goes (Surface decides when `description` shows or sits behind the "?", as Section does); `bare` is `frame="none"`. There is no `icon`: a section header has one look.) |
+| `SectionTitle` | `Section title=… actions=…` (`action` → `actions`; the level comes from the context.) |
+| `SentenceRows` | `KeyValues variant="sentence"` (read-only rows only; the editable rule list stays until InlineEdit ships.) |
+| `SidePanel` | `Drawer` (`width` → `size`; `side="left"` is new.) |
+| `Skeleton` | `AsyncRegion placeholder={…}` (Or, for a kit component, its own `state="loading"`. `placeholder` is the data the kit components inside are drawn with while the read runs, so they draw their own loading shape; without it the region draws placeholder rows. `@iluisa/strata/rails/codemod-states` rewrites `loading ? <Skeleton/> : <X/>`.) |
+| `TableFrame` | `DataTable` (DataTable draws the frame, so a hand-built `<table>` inside it becomes `columns` and `rows`.) |
+| `Term` | `KeyValues variant="sentence"` (Each term becomes a `KeyValue` row of the sentence list.) |
+| `TransferProgress` | `Progress value=… eta=…` (kept for uploads until Progress draws the "Saving to storage…" phase.) |
+| `TypedConfirm` | `Dialog kind="confirm" requireText=…` (`name` → `requireText`, `fieldLabel` → `requireLabel`.) |
+| `UnconfiguredState` | `StateMessage kind="unconfigured"` (`title` becomes `what`, the old `what` becomes `why`, and `who` stays. The bordered box goes: the region around the message draws the frame.) |
+| `Well` | `Surface frame="sunken"` (Add `frame="sunken"`; `label` carries over.) |

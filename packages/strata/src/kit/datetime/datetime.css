@@ -1,0 +1,320 @@
+/* The date family (`@iluisa/strata/kit/datetime`): `DateInput`, `DateRangeInput`,
+ * `TimeInput`, `TimeZoneSelect`, `TimeRangePicker` and `Calendar`.
+ *
+ * Plain CSS on the token layer, never a Tailwind class, so it ships in the
+ * compiled stylesheet and in `strata.css` alike. Every rule names a role
+ * (`--fg-muted`, `--bg-surface`), so dark mode is the token layer's, and every
+ * class starts `s-date` or `s-cal`, which no utility generator owns.
+ *
+ * The field wears the `Input` chrome: 32 px, one control border, the 6 px
+ * radius, the accent border and 3 px halo while anything inside it has focus,
+ * the danger border while invalid (kept while focused, so the error does not
+ * vanish as you fix it). */
+@layer components {
+  .s-date { min-width: 0; }
+  .s-date-field {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    width: 100%;
+    height: 2rem;
+    padding-inline: .625rem .125rem; /* .75rem less the centred segment's slack, so text lines up with the kit Input */
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-md);
+    background: var(--panel);
+    color: var(--fg);
+    font-size: .875rem;
+    line-height: 1.25rem;
+    font-variant-numeric: tabular-nums;
+    transition: border-color var(--dur-1, 120ms) var(--ease, ease);
+  }
+  .s-date-field:focus-within {
+    border-color: var(--border-hover);
+    box-shadow: var(--focus-ring-field);
+  }
+  .s-date-field[data-invalid] { border-color: var(--tone-danger-fg); }
+  .s-date-field[data-invalid]:focus-within {
+    border-color: var(--tone-danger-fg);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone-danger-fg) 25%, transparent);
+  }
+  .s-date-field[data-readonly] { border-color: var(--border-strong); }
+  .s-date-field[data-disabled] {
+    background: var(--tone-neutral-bg);
+    color: var(--fg-faint);
+    cursor: not-allowed;
+  }
+  /* Segments never shrink: squeezed, each one fell to its 24px floor and the year ran over the slashes and the
+     month ("16 2026"). A field narrower than its value scrolls it, as a native input does; the segment being
+     typed into scrolls into view. */
+  .s-date-segments {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  .s-date-segments::-webkit-scrollbar { display: none; }
+  /* A 24px target (WCAG 2.5.8) inside the 2rem field: the field's height is unchanged. */
+  .s-date-seg {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-inline-size: 1.5rem;
+    min-block-size: 1.5rem;
+    padding-inline: .125rem;
+    border-radius: var(--radius-sm);
+    text-align: center;
+    white-space: nowrap;
+    outline: none;
+  }
+  .s-date-seg[data-placeholder] { color: var(--fg-faint); }
+  /* The segment being typed into is the field's one inverted mark. */
+  .s-date-seg:focus, .s-date-seg:focus-visible {
+    outline: none;
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  .s-date-literal { flex: none; padding-inline: .0625rem; color: var(--fg-muted); }
+  .s-date-button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-inline-start: auto;
+    border-radius: var(--radius-sm);
+    color: var(--fg-muted);
+    background: transparent;
+    cursor: pointer;
+  }
+  .s-date-button:hover:not(:disabled) { background: var(--bg-sunken); color: var(--fg); }
+  .s-date-button[aria-expanded="true"] { background: var(--fill-open); color: var(--fg); }
+  .s-date-button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .s-date-button:disabled { color: var(--fg-faint); cursor: not-allowed; }
+  .s-date-icon { width: 1rem; height: 1rem; }
+  .s-date-msg {
+    margin-top: .375rem;
+    font-size: .75rem;
+    line-height: 1.625;
+    color: var(--tone-danger-fg);
+  }
+  .s-date-popover { width: max-content; max-width: calc(100vw - 1rem); padding: .5rem; }
+
+  /* The calendar: one month, 40 px columns (280 px, so it fits a 320 px screen). */
+  .s-cal { width: max-content; max-width: 100%; color: var(--fg); font-size: .8125rem; }
+  .s-cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .25rem;
+    margin-bottom: .25rem;
+  }
+  .s-cal-title { flex: 1 1 auto; text-align: center; font-size: .875rem; font-weight: 600; }
+  .s-cal-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-md);
+    color: var(--fg-muted);
+    background: transparent;
+    cursor: pointer;
+  }
+  .s-cal-nav:hover:not(:disabled) { background: var(--bg-sunken); color: var(--fg); }
+  .s-cal-nav:disabled { color: var(--fg-faint); opacity: .45; cursor: not-allowed; }
+  .s-cal-icon { width: 1rem; height: 1rem; }
+  .s-cal-grid { border-collapse: collapse; }
+  .s-cal-weekday {
+    width: 2.5rem;
+    height: 1.75rem;
+    padding: 0;
+    font-size: .75rem;
+    font-weight: 500;
+    color: var(--fg-muted);
+    text-align: center;
+  }
+  .s-cal-cell { padding: 1px; text-align: center; }
+  .s-cal-day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(2.5rem - 2px);
+    height: 2.25rem;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    user-select: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .s-cal-day:hover { background: var(--bg-sunken); }
+  .s-cal-day:focus { outline: none; }
+  .s-cal-day:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  /* Today: the date in the heavier weight with a mark under it; never a colour alone. */
+  .s-cal-day[data-today] { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  /* The picked day: the one accent fill. */
+  .s-cal-day[data-selected] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+  .s-cal-day[data-selected]:focus-visible { outline-offset: 2px; }
+  /* Outside min/max: faint and inert to the pointer. */
+  .s-cal-day[data-disabled] { color: var(--fg-faint); opacity: .55; cursor: not-allowed; background: transparent; }
+  /* Unavailable inside the range: struck through, still reachable by the arrows so its reason is read. */
+  .s-cal-day[data-unavailable] {
+    color: var(--fg-faint);
+    text-decoration: line-through;
+    cursor: not-allowed;
+    background: transparent;
+  }
+  .s-cal[data-disabled] .s-cal-day { color: var(--fg-faint); cursor: not-allowed; }
+
+  /* Date-time: the zone named after the segments. */
+  .s-date-zone { flex: none; padding-inline: .25rem; color: var(--fg-muted); font-size: .8125rem; white-space: nowrap; }
+  /* A clock change met by the typed time: a note, not an error. */
+  .s-date-note { margin-top: .375rem; font-size: .75rem; line-height: 1.625; color: var(--fg-muted); }
+  .s-date-link {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+  .s-date-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-sm); }
+  .s-date-time .s-date-field { padding-inline-end: .75rem; }
+  .s-date-tz { min-width: 0; }
+
+  /* A period: two segment groups with a dash between them, presets beside two months. */
+  .s-date-sides { display: flex; flex: 1 1 auto; align-items: center; gap: .25rem; min-width: 0; }
+  .s-date-sides .s-date-segments { flex: 0 0 auto; }
+  .s-date-dash { color: var(--fg-muted); padding-inline: .125rem; }
+  .s-date-range { min-width: 0; }
+  .s-date-range-panel { display: flex; align-items: flex-start; gap: .75rem; }
+  .s-date-presets {
+    min-width: 9.5rem;
+    margin: 0;
+    padding: 0 .75rem 0 0;
+    border-inline-end: 1px solid var(--border-subtle);
+    list-style: none;
+    outline: none;
+  }
+  .s-date-presets:focus-visible .s-date-preset[data-active] { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .s-date-preset {
+    display: flex;
+    flex-direction: column;
+    padding: .375rem .5rem;
+    border-radius: var(--radius-md);
+    font-size: .8125rem;
+    cursor: pointer;
+  }
+  .s-date-preset:hover { background: var(--bg-sunken); }
+  .s-date-presets:focus .s-date-preset[data-active] { background: var(--bg-sunken); }
+  .s-date-preset[aria-selected="true"], .s-date-presets:focus .s-date-preset[aria-selected="true"][data-active] { background: color-mix(in srgb, var(--fg) 13%, transparent); }
+  .s-date-preset[aria-disabled="true"] { color: var(--fg-faint); cursor: not-allowed; }
+  .s-date-preset-why { font-size: .6875rem; color: var(--fg-muted); }
+  .s-cal-range .s-cal-head .s-cal-title { flex: 1 1 0; }
+  .s-cal-months { display: flex; gap: 1rem; }
+  /* The pending span while picking: a quiet fill; the committed range takes the accent. */
+  .s-cal-day[data-pending] { background: var(--fill-open); }
+  .s-cal-range .s-cal-day[data-selected]:not([data-range-start]):not([data-range-end]) {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--fg);
+    font-weight: 400;
+  }
+  /* A time window: the closed bar (step buttons, the range button, refresh) and the
+   * open panel (quick ranges | From and To | one month and recent ranges). */
+  .s-date-trp { display: inline-flex; align-items: center; gap: .25rem; min-width: 0; }
+  .s-date-trp-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    height: 2rem;
+    padding-inline: .625rem .75rem;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-md);
+    background: var(--panel);
+    color: var(--fg);
+    font-size: .875rem;
+    line-height: 1.25rem;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .s-date-trp-trigger:hover:not(:disabled) { background: var(--bg-sunken); }
+  .s-date-trp-trigger[aria-expanded="true"] { background: var(--fill-open); }
+  .s-date-trp-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .s-date-trp-trigger:disabled { color: var(--fg-faint); cursor: not-allowed; }
+  .s-date-trp-trigger .s-date-icon { color: var(--fg-muted); }
+  .s-date-trp-words { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .s-date-trp-zone { color: var(--fg-muted); font-size: .8125rem; }
+  .s-date-trp-menu { min-width: 10rem; }
+  .s-date-trp-popover { padding: .75rem; }
+  .s-date-trp-panel { display: flex; align-items: flex-start; gap: 1rem; }
+  .s-date-trp-quick { display: flex; flex-direction: column; gap: .5rem; width: 11rem; }
+  .s-date-trp-list { max-height: 21rem; overflow-y: auto; padding-inline-end: .5rem; }
+  .s-date-trp-quick .s-date-trp-filter:focus + .s-date-trp-list .s-date-preset[data-active] { background: var(--bg-sunken); }
+  .s-date-trp-empty { padding: .375rem .5rem; font-size: .8125rem; color: var(--fg-muted); }
+  .s-date-trp-exact { display: flex; flex-direction: column; gap: .75rem; width: 17rem; }
+  .s-date-trp-row { display: flex; flex-direction: column; gap: .375rem; }
+  .s-date-trp-label { margin: 0; font-size: .8125rem; font-weight: 500; color: var(--fg); }
+  .s-date-trp-hint { margin: 0; font-size: .75rem; line-height: 1.5; color: var(--fg-muted); }
+  .s-date-trp-text {
+    width: 100%;
+    height: 2rem;
+    padding-inline: .75rem;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-md);
+    background: var(--panel);
+    color: var(--fg);
+    font: inherit;
+    font-size: .875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .s-date-trp-text::placeholder { color: var(--fg-faint); }
+  .s-date-trp-text:focus { outline: none; border-color: var(--border-hover); box-shadow: var(--focus-ring-field); }
+  .s-date-trp-text[aria-invalid="true"] { border-color: var(--tone-danger-fg); }
+  /* Read by screen readers as the field's description; the exact field under it shows the same instant. */
+  .s-date-trp-said {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .s-date-trp-zones { display: flex; flex-direction: column; align-items: flex-start; gap: .375rem; }
+  .s-date-trp-apply { display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; }
+  .s-date-trp-why { align-self: stretch; font-size: .75rem; line-height: 1.5; color: var(--tone-danger-fg); }
+  .s-date-trp-nowrap { white-space: nowrap; }
+  .s-date-trp-side { display: flex; flex-direction: column; gap: .75rem; padding-inline-start: 1rem; border-inline-start: 1px solid var(--border-subtle); }
+  .s-date-trp-recent { display: flex; flex-direction: column; gap: .25rem; }
+  .s-date-trp-recents { margin: 0; padding: 0; list-style: none; }
+  .s-date-trp-recentitem {
+    width: 100%;
+    padding: .25rem .5rem;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--fg);
+    font-size: .8125rem;
+    text-align: start;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .s-date-trp-recentitem:hover { background: var(--bg-sunken); }
+  .s-date-trp-recentitem:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .s-date-trp-windows { display: inline-flex; min-width: 0; }
+  @media (forced-colors: active) {
+    .s-date-field:focus-within { outline: 2px solid CanvasText; outline-offset: 1px; }
+    .s-date-seg:focus { outline: 1px solid CanvasText; }
+    .s-cal-day[data-selected] { outline: 2px solid Highlight; outline-offset: -2px; }
+    .s-cal-day[data-pending] { outline: 1px dashed Highlight; outline-offset: -2px; }
+    .s-date-preset[aria-selected="true"], .s-date-preset[aria-selected="true"] * { forced-color-adjust: none; background-color: Highlight; color: HighlightText; }
+    .s-date-trp-text:focus { outline: 2px solid CanvasText; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .s-date-field { transition: none; }
+  }
+}

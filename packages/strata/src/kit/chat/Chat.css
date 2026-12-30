@@ -1,0 +1,215 @@
+/* Chat parts: MessageRow, MessageList, ReactionBar, TypingIndicator, PresenceDot, MessageSkeleton.
+   Plain CSS on the tokens; no utility classes. Neutral accent: the "New" pill and the hover are ink and
+   sunken grey; green is status only (an active presence dot). A row's side gutter is one custom property,
+   `--strata-msg-gutter`, so a narrow docked column can tighten it. */
+.strata-msglist {
+  --strata-msg-gutter: 20px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 0 12px;
+  outline: none;
+}
+.strata-msglist:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+
+.strata-msglist__divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px var(--strata-msg-gutter, 20px) 4px;
+  font-size: .75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  color: var(--fg-muted);
+}
+.strata-msglist__divider::before,
+.strata-msglist__divider::after { content: ''; flex: 1; height: 1px; background: var(--edge); }
+.strata-msglist__divider[data-new]::before,
+.strata-msglist__divider[data-new]::after { background: color-mix(in srgb, var(--fg) 35%, transparent); }
+.strata-msglist__new {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  padding: 0 8px;
+  border-radius: 999px;
+  color: var(--bg-surface);
+  background: var(--fg);
+}
+
+.strata-msg {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  padding: 6px var(--strata-msg-gutter, 20px);
+}
+.strata-msg[data-compact] { padding-top: 1px; padding-bottom: 1px; }
+.strata-msg:hover,
+.strata-msg:focus-within,
+.strata-msg[data-active] { background: var(--bg-sunken); }
+.strata-msg[data-skeleton-message]:hover { background: transparent; }
+.strata-msg__gutter { width: 32px; flex: none; display: flex; justify-content: center; }
+.strata-msg__gutter--time {
+  justify-content: flex-end;
+  font-size: 10px;
+  line-height: 22px;
+  color: var(--fg-muted);
+  visibility: hidden;
+  white-space: nowrap;
+}
+.strata-msg:hover .strata-msg__gutter--time,
+.strata-msg:focus-within .strata-msg__gutter--time { visibility: visible; }
+.strata-msg__body { flex: 1; min-width: 0; }
+.strata-msg__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  min-width: 0;
+  font-size: .75rem;
+  line-height: 1.25rem;
+  color: var(--fg-muted);
+}
+.strata-msg__head > * { white-space: nowrap; }
+.strata-msg__author {
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  max-width: 100%;
+}
+.strata-msg__badge {
+  flex: none;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--fg-muted);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm, 4px);
+  padding: 0 4px;
+}
+.strata-msg__time { flex: none; }
+.strata-msg__text { font-size: .875rem; line-height: 1.375rem; color: var(--fg); overflow-wrap: anywhere; }
+/* A message body reads at the row's size, not the smaller compact-document size. */
+.strata-msg__text > .strata-prose[data-density="compact"] { font-size: .875rem; line-height: 1.375rem; }
+.strata-msg__text > .strata-prose[data-density="compact"] > * + * { margin-top: .375rem; }
+/* "(edited)" runs on after the last line of words, not on a line of its own. */
+.strata-msg__text[data-edited] > .strata-prose { display: inline; }
+.strata-msg__text[data-edited] > .strata-prose > p:last-child { display: inline; }
+.strata-msg__text p { margin: 0; }
+.strata-msg__text p + p { margin-top: 6px; }
+.strata-msg__edited { font-size: .75rem; color: var(--fg-muted); margin-left: 4px; white-space: nowrap; }
+.strata-msg__removed { font-size: .875rem; line-height: 1.375rem; color: var(--fg-muted); font-style: italic; }
+.strata-msg__tools {
+  position: absolute;
+  top: -14px;
+  right: var(--strata-msg-gutter, 20px);
+  display: none;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-md, 8px);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-raised);
+  z-index: 2;
+}
+.strata-msg:hover .strata-msg__tools,
+.strata-msg:focus-within .strata-msg__tools,
+.strata-msg[data-active] .strata-msg__tools { display: flex; }
+/* The first row's toolbar would sit on the list's top edge, and the first row of a day on the
+   day divider: keep both inside the row. */
+.strata-msglist > .strata-msg:first-child .strata-msg__tools,
+.strata-msglist__divider + .strata-msg .strata-msg__tools { top: 2px; }
+
+/* A message you just wrote: dimmed while sending, marked when it failed. */
+.strata-msg[data-state="sending"] .strata-msg__text { opacity: .6; }
+.strata-msg[data-state="failed"] { background-color: var(--tone-danger-bg); }
+.strata-msg__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 4px;
+  font-size: .75rem;
+  line-height: 1.25rem;
+  color: var(--fg-muted);
+}
+.strata-msg__status[data-state="failed"] { color: var(--tone-danger-fg); }
+
+.strata-reactions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }
+.strata-reactions__count { font-variant-numeric: tabular-nums; }
+/* The add-reaction menu: one row of emoji, each a square target. */
+.strata-reaction-menu [role="menu"] { display: flex; gap: 2px; }
+.strata-reaction-menu [role="menuitem"] { width: 2.25rem; height: 2.25rem; justify-content: center; padding: 0; font-size: 1.25rem; line-height: 1; }
+
+.strata-typing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  min-width: 0;
+  font-size: .75rem;
+  color: var(--fg-muted);
+}
+.strata-typing__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.strata-typing__dots { display: inline-flex; gap: 2px; flex: none; }
+.strata-typing__dots > span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .35;
+  animation: strata-typing-dot 1.2s infinite ease-in-out;
+}
+.strata-typing__dots > span:nth-child(2) { animation-delay: .15s; }
+.strata-typing__dots > span:nth-child(3) { animation-delay: .3s; }
+@keyframes strata-typing-dot { 0%, 60%, 100% { opacity: .35; } 30% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .strata-typing__dots > span { animation: none; opacity: .6; }
+}
+
+.strata-presence {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.strata-presence[data-presence="active"] { background: var(--tone-success-fg); }
+.strata-presence[data-presence="away"] { background: transparent; border: 1.5px solid var(--fg-muted); }
+/* The badge's dot sits 2px past the avatar's corner, ringed in the surface. A small avatar's initials fill
+   more of its face (half at xs, 45% at sm, 42% at md), so there the dot is smaller and stays clear of
+   them (Fluent draws a 6px badge under 28px; Atlassian draws none at 16px). */
+.strata-presence-badge { position: relative; display: inline-flex; flex: none; --strata-presence-dot: 10px; --strata-presence-ring: 2px; }
+.strata-presence-badge:has(.strata-avatar[data-size="sm"]) { --strata-presence-dot: 7px; --strata-presence-ring: 1px; }
+.strata-presence-badge:has(.strata-avatar[data-size="xs"]) { --strata-presence-dot: 6px; --strata-presence-ring: 1px; }
+.strata-presence-badge__dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: var(--strata-presence-dot);
+  height: var(--strata-presence-dot);
+  border: var(--strata-presence-ring) solid var(--bg-surface);
+}
+/* Away keeps the surface ring too: the inline away rule's grey border no longer wins it. */
+.strata-presence-badge__dot[data-presence="away"] { border: var(--strata-presence-ring) solid var(--bg-surface); background: var(--bg-surface); box-shadow: inset 0 0 0 1.5px var(--fg-muted); }
+
+.strata-msg-skeleton__avatar { display: block; width: 32px; height: 32px; border-radius: 50%; background: var(--bg-sunken); }
+.strata-msg-skeleton__body { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
+.strata-msg-skeleton .strata-msg { padding-top: 8px; padding-bottom: 8px; }
+
+/* The emoji picker (EmojiPicker, ReactionPicker's default panel). */
+.strata-emoji-pop { width: 344px; padding: 0; }
+.strata-emoji { display: flex; flex-direction: column; width: 100%; }
+.strata-emoji__search { padding: 8px 8px 4px; }
+.strata-emoji__scroll { height: 280px; overflow-y: auto; padding: 0 8px 8px; }
+.strata-emoji__group + .strata-emoji__group { margin-top: 6px; }
+.strata-emoji__heading { position: sticky; top: 0; z-index: 1; margin: 0; padding: 6px 2px 4px; font-size: .75rem; font-weight: 500; color: var(--fg-muted); background: var(--bg-surface); }
+.strata-emoji__grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; }
+.strata-emoji__cell { display: flex; align-items: center; justify-content: center; height: 36px; border: 0; border-radius: 6px; background: transparent; font-size: 1.375rem; line-height: 1; cursor: pointer; }
+.strata-emoji__cell:hover, .strata-emoji__cell:focus-visible { background: var(--bg-sunken); outline: none; }
+.strata-emoji__cell:focus-visible { box-shadow: inset 0 0 0 2px var(--focus-ring, var(--fg-muted)); }
+.strata-emoji__none { margin: 16px 4px; font-size: .8125rem; color: var(--fg-muted); }
+.strata-emoji__foot { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-top: 1px solid var(--edge); font-size: .75rem; color: var(--fg-muted); }
+.strata-emoji__foot-glyph { font-size: 1.25rem; line-height: 1; }

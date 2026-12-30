@@ -1,0 +1,720 @@
+/* Call parts: VideoTile, CallGrid, CallControls, DevicePicker, CallBar, CallPill, PreJoinCard, ConsentNotice, and the
+   meeting parts (ShareStage, SharePicker, ShareAccessCard, EffectsPicker, CallSettingsDialog, ReactionsMenu,
+   ParticipantsPanel, CallChatPanel, MeetingJoinCard, LobbyCard, CaptionsOverlay, RecordingIndicator).
+   Plain CSS on the tokens; no utility classes. Neutral throughout: speaking is a tile border tone and an ink
+   level meter, never a ring or a halo; green is only the live status dot. Amber is a poor connection, red a
+   lost one and the recording dot. */
+
+/* ---- a tile ------------------------------------------------------------------------------------------- */
+.strata-call-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--bg-sunken);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+  transition: box-shadow var(--duration-quick) var(--ease-move);
+}
+.strata-call-tile[data-speaking] { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--fg) 45%, transparent); }
+.strata-call-tile[data-size="spotlight"] { height: auto; aspect-ratio: 16 / 9; }
+.strata-call-tile__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background: var(--bg-sunken);
+}
+.strata-call-tile__video[data-mirror] { transform: scaleX(-1); }
+.strata-call-tile[data-screen] .strata-call-tile__video { object-fit: contain; }
+.strata-call-tile__avatar .strata-avatar[data-size] { --strata-avatar-size: 4.5rem; font-size: 1.375rem; }
+.strata-call-tile[data-size="stage"] .strata-call-tile__avatar .strata-avatar[data-size] { --strata-avatar-size: 6rem; font-size: 1.75rem; }
+.strata-call-tile[data-size="strip"] .strata-call-tile__avatar .strata-avatar[data-size],
+.strata-call-tile[data-size="spotlight"] .strata-call-tile__avatar .strata-avatar[data-size] { --strata-avatar-size: 2.25rem; font-size: .75rem; }
+
+/* The name plate: a raised chip, so it reads over any picture in both themes. */
+.strata-call-tile__plate {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 16px);
+  padding: 2px 8px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bg-raised) 90%, transparent);
+  color: var(--fg);
+  font-size: .75rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+}
+.strata-call-tile[data-size="strip"] .strata-call-tile__plate,
+.strata-call-tile[data-size="spotlight"] .strata-call-tile__plate { left: 4px; bottom: 4px; max-width: calc(100% - 8px); padding: 0 6px; gap: 4px; font-size: .6875rem; line-height: 1.125rem; }
+.strata-call-tile__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.strata-call-tag {
+  flex: none;
+  padding: 0 4px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  color: var(--fg-muted);
+  font-size: .6875rem;
+  line-height: 1rem;
+  white-space: nowrap;
+}
+.strata-call-tile[data-size="strip"] .strata-call-tag[data-tag="agent"] { display: none; }
+.strata-call-tile__tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; }
+/* The tile's ⋯ shows with the pin: on hover, on focus inside the tile, and while its menu is open. */
+.strata-call-tile__menu { display: inline-flex; opacity: 0; transition: opacity var(--duration-quick) var(--ease-move); }
+.strata-call-tile:hover .strata-call-tile__menu,
+.strata-call-tile:focus-within .strata-call-tile__menu,
+.strata-call-tile__menu:has([aria-expanded="true"]) { opacity: 1; }
+@media (hover: none) { .strata-call-tile__menu { opacity: 1; } }
+.strata-call-tile__glyph { flex: none; color: var(--fg-muted); }
+.strata-call-tag[data-tag="spotlight"] { color: var(--fg); }
+/* A reaction rises from the plate and fades; with reduced motion it only fades. */
+.strata-call-tile__burst {
+  position: absolute;
+  left: 16px;
+  bottom: 36px;
+  font-size: 2rem;
+  line-height: 1;
+  pointer-events: none;
+  opacity: 0;
+  animation: strataCallBurst 2.4s var(--ease-exit) forwards;
+}
+.strata-call-tile[data-size="strip"] .strata-call-tile__burst,
+.strata-call-tile[data-size="spotlight"] .strata-call-tile__burst { left: 8px; bottom: 22px; font-size: 1.25rem; }
+@keyframes strataCallBurst {
+  0% { opacity: 0; transform: translateY(8px) scale(.8); }
+  12% { opacity: 1; transform: translateY(0) scale(1); }
+  70% { opacity: 1; transform: translateY(-24px); }
+  100% { opacity: 0; transform: translateY(-40px); }
+}
+@keyframes strataCallBurstStill { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .strata-call-tile__burst { animation-name: strataCallBurstStill; }
+}
+/* A poor or lost connection: its own chip in the top-left corner, apart from the speaking meter in the plate. */
+.strata-call-tile__signal {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bg-raised) 90%, transparent);
+}
+.strata-call-tile__signal-text { padding-right: 4px; color: var(--fg); font-size: .6875rem; line-height: 1rem; font-weight: 500; white-space: nowrap; }
+.strata-call-tile[data-size="strip"] .strata-call-tile__signal,
+.strata-call-tile[data-size="spotlight"] .strata-call-tile__signal { top: 4px; left: 4px; padding: 2px; }
+
+/* ---- the glyphs ----------------------------------------------------------------------------------------- */
+.strata-call-meter { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; flex: none; }
+.strata-call-meter__bar {
+  width: 3px;
+  height: 40%;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--fg) 22%, transparent);
+  transition: background-color var(--duration-instant) linear;
+}
+.strata-call-meter__bar:nth-child(2) { height: 70%; }
+.strata-call-meter__bar:nth-child(3) { height: 100%; }
+.strata-call-meter__bar[data-lit] { background: var(--fg); }
+.strata-call-meter[data-bars="10"] { display: flex; align-items: stretch; height: 6px; gap: 3px; }
+.strata-call-meter[data-bars="10"] .strata-call-meter__bar { flex: 1; width: auto; height: 100%; }
+.strata-call-muted { display: inline-flex; color: var(--fg-muted); flex: none; }
+.strata-call-quality { position: relative; display: inline-flex; flex: none; color: var(--tone-warning-fg); }
+.strata-call-quality[data-quality="lost"] { color: var(--tone-danger-fg); }
+.strata-call-muted[data-host] { position: relative; }
+.strata-call-muted__lock { position: absolute; right: -4px; bottom: -3px; width: 9px; height: 9px; padding: 1px; border-radius: 9999px; background: var(--bg-raised); color: var(--fg); }
+/* A raised hand: ink on the raised chip, with its place in line. Neutral, never a status colour. */
+.strata-call-hand { display: inline-flex; align-items: center; gap: 2px; flex: none; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.strata-call-hand__place { font-size: .6875rem; line-height: 1rem; }
+
+/* ---- the grid ------------------------------------------------------------------------------------------- */
+.strata-call-grid {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+/* Each tile keeps 16:9 at the largest size the cells allow; a short last row sits centred. */
+.strata-call-grid__cells {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 8px;
+  container-type: size;
+  --strata-call-tile-w: min(
+    calc((100cqw - (var(--strata-call-cols, 1) - 1) * 8px) / var(--strata-call-cols, 1)),
+    calc((100cqh - (var(--strata-call-rows, 1) - 1) * 8px) / var(--strata-call-rows, 1) * 16 / 9)
+  );
+}
+.strata-call-grid .strata-call-grid__cells > * { flex: none; width: var(--strata-call-tile-w); height: auto; aspect-ratio: 16 / 9; }
+.strata-call-grid[data-reconnecting] .strata-call-tile { opacity: .5; }
+.strata-call-grid__veil {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-float);
+  color: var(--fg);
+  font-size: .875rem;
+  font-weight: 500;
+}
+.strata-call-grid__waiting {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--border-strong);
+  color: var(--fg-muted);
+  font-size: .875rem;
+}
+.strata-call-grid__pager { display: flex; align-items: center; justify-content: center; gap: 4px; flex: none; }
+.strata-call-grid__page { font-size: .75rem; color: var(--fg-muted); font-variant-numeric: tabular-nums; min-width: 3.5rem; text-align: center; }
+.strata-call-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--bg-sunken);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+.strata-call-more:hover { background: color-mix(in srgb, var(--fg) 8%, var(--bg-sunken)); }
+.strata-call-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.strata-call-more__faces { display: flex; }
+.strata-call-more__faces .strata-avatar[data-size] { --strata-avatar-size: 3.5rem; font-size: 1.125rem; box-shadow: 0 0 0 2px var(--bg-sunken); }
+.strata-call-more__faces .strata-avatar + .strata-avatar { margin-left: -10px; }
+.strata-call-more__count { font-size: 1.5rem; line-height: 2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.strata-call-more[data-size="strip"] { flex-direction: row; gap: 8px; }
+.strata-call-more[data-size="strip"] .strata-call-more__faces .strata-avatar[data-size] { --strata-avatar-size: 2.25rem; font-size: .75rem; }
+.strata-call-more[data-size="strip"] .strata-call-more__faces .strata-avatar + .strata-avatar { margin-left: -8px; }
+.strata-call-more[data-size="strip"] .strata-call-more__count { font-size: 1rem; line-height: 1.5rem; }
+.strata-call-grid__spot { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+.strata-call-grid__main { flex: 1; min-height: 0; display: flex; }
+.strata-call-grid__strip { display: flex; gap: 8px; flex: none; height: 90px; overflow-x: auto; }
+/* Strip tiles shrink to fit the row (down to 112px) before it scrolls. */
+.strata-call-grid__slot { flex: 0 1 160px; min-width: 112px; height: 90px; }
+.strata-call-grid__own {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--border-strong);
+}
+.strata-call-grid__own .strata-call-tile { width: 320px; height: 180px; flex: none; }
+.strata-call-grid__own-text { margin: 0; font-size: .875rem; color: var(--fg-muted); }
+
+/* ---- the controls --------------------------------------------------------------------------------------- */
+.strata-call-controls { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.strata-call-controls[data-size="sm"] { gap: 4px; }
+.strata-call-controls__gap { flex: 1; }
+.strata-call-ctl { display: inline-flex; align-items: center; gap: 1px; }
+/* A count on a control (unread chat, the lobby): a small chip on its corner. The people count is quiet ink. */
+.strata-call-ctl__badged { position: relative; display: inline-flex; }
+.strata-call-ctl__badge {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  background: var(--fg);
+  color: var(--bg-surface);
+  font-size: .625rem;
+  line-height: 16px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  box-shadow: 0 0 0 1.5px var(--bg-surface);
+}
+.strata-call-ctl__badge[data-lobby] { background: var(--tone-warning-fg); }
+.strata-call-ctl__badge[data-quiet] { background: var(--bg-sunken); color: var(--fg-muted); box-shadow: inset 0 0 0 1px var(--border-subtle), 0 0 0 1.5px var(--bg-surface); }
+.strata-call-ctl__warn { position: relative; display: inline-flex; }
+.strata-call-ctl__warn::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--tone-warning-fg);
+  box-shadow: 0 0 0 1.5px var(--bg-surface);
+}
+.strata-call-blocked { display: grid; gap: 8px; justify-items: start; padding: 12px; }
+.strata-call-blocked__title { margin: 0; font-size: .875rem; font-weight: 600; color: var(--fg); }
+.strata-call-blocked__text { margin: 0; font-size: .8125rem; line-height: 1.125rem; color: var(--fg-muted); }
+/* Leave, and End for everyone under a rule in the destructive fill with what it does: the panel is the confirm. */
+.strata-call-leavepanel { display: grid; gap: 12px; justify-items: stretch; padding: 12px; }
+.strata-call-leavepanel__end { display: grid; gap: 6px; justify-items: stretch; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
+.strata-call-leavepanel__note { margin: 0; font-size: .75rem; line-height: 1rem; color: var(--fg-muted); }
+.strata-call-panel.strata-call-leavepanel-panel { width: 16rem; }
+
+/* ---- the device picker ---------------------------------------------------------------------------------- */
+.strata-call-devices { display: grid; gap: 14px; padding: 12px; }
+.strata-call-devices__row { display: grid; gap: 6px; justify-items: stretch; }
+.strata-call-devices__row > button { justify-self: start; }
+.strata-call-devices__level { margin-top: 2px; }
+.strata-call-devices__blocked { display: grid; gap: 4px; justify-items: start; }
+.strata-call-devices__label { margin: 0; font-size: .8125rem; font-weight: 500; color: var(--fg); }
+.strata-call-devices__why { margin: 0; font-size: .8125rem; color: var(--fg-muted); }
+.strata-call-devices__help { margin: 0 0 4px; font-size: .75rem; line-height: 1rem; color: var(--fg-faint); }
+
+/* ---- the docked bar ------------------------------------------------------------------------------------- */
+.strata-call-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 10px 8px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  min-width: 0;
+}
+.strata-call-bar__head { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: .8125rem; line-height: 1.125rem; }
+.strata-call-bar__scope {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+button.strata-call-bar__scope { cursor: pointer; border-radius: var(--radius-sm); }
+button.strata-call-bar__scope:hover { text-decoration: underline; }
+button.strata-call-bar__scope:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.strata-call-bar__clock { flex: none; color: var(--fg-muted); font-size: .75rem; font-variant-numeric: tabular-nums; }
+.strata-call-bar__flags { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.strata-call-flag { display: inline-flex; align-items: center; gap: 4px; color: var(--fg-muted); font-size: .6875rem; font-weight: 500; white-space: nowrap; }
+.strata-call-flag[data-flag="recording"] { color: var(--tone-danger-fg); }
+.strata-call-flag__dot { width: 6px; height: 6px; border-radius: 9999px; background: var(--tone-danger-fg); flex: none; }
+.strata-call-flag__dot[data-in-callout] { display: inline-block; width: 8px; height: 8px; margin-top: 6px; }
+.strata-call-bar__people { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.strata-call-bar__people[data-dim] { opacity: .5; }
+.strata-call-bar__person { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 3px; }
+.strata-call-bar__mark { display: flex; height: 14px; align-items: center; gap: 2px; }
+/* The connection chip sits on the avatar's top corner, not beside the meter. */
+.strata-call-bar__signal {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  display: inline-flex;
+  padding: 1px;
+  border-radius: 9999px;
+  background: var(--bg-surface);
+}
+.strata-call-bar__signal .strata-call-quality svg { width: 12px; height: 12px; }
+.strata-call-bar__hand {
+  position: absolute;
+  top: -4px;
+  left: -6px;
+  display: inline-flex;
+  padding: 0 3px;
+  border-radius: 9999px;
+  background: var(--bg-raised);
+  box-shadow: 0 0 0 1px var(--border-subtle);
+}
+/* "+N": a face-sized disc, so the count reads as more people and not as a footnote. */
+.strata-call-bar__more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  background: var(--bg-sunken);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+  color: var(--fg);
+  font-size: .75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.strata-call-bar__spot { width: 100%; }
+.strata-call-bar__notice { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; font-size: .75rem; line-height: 1rem; color: var(--fg-muted); }
+.strata-call-bar__notice:empty { margin-top: -8px; }
+.strata-call-bar__notice[data-tone="warning"] .strata-call-bar__text { color: var(--tone-warning-fg); }
+.strata-call-bar__notice[data-tone="danger"] .strata-call-bar__text { color: var(--tone-danger-fg); font-weight: 500; }
+.strata-call-bar__text { min-width: 0; }
+.strata-call-bar__detail { width: 100%; color: var(--fg-faint); font-family: var(--font-mono); font-size: .6875rem; }
+.strata-call-bar__controls { min-width: 0; }
+
+/* ---- the header pill ------------------------------------------------------------------------------------ */
+.strata-call-pill { display: inline-flex; align-items: center; gap: 6px; }
+.strata-call-pill__verb { padding-left: 6px; border-left: 1px solid var(--border-subtle); font-weight: 600; }
+
+/* ---- the pre-join card ---------------------------------------------------------------------------------- */
+.strata-call-prejoin {
+  container: strata-call-prejoin / inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px 32px;
+  align-items: center;
+  width: 100%;
+  max-width: 60rem;
+  margin: 0 auto;
+}
+.strata-call-prejoin[data-state="expired"] .strata-call-prejoin__side,
+.strata-call-prejoin[data-state="denied"] .strata-call-prejoin__side { max-width: none; }
+/* Side by side from about 40rem; narrower (a join card in a page's column), the side wraps under the preview. */
+.strata-call-prejoin__preview { display: grid; gap: 12px; flex: 1 1 22rem; min-width: 0; max-width: 36rem; }
+.strata-call-prejoin__preview .strata-call-tile { height: auto; aspect-ratio: 16 / 9; }
+/* The toggles sit over the preview's foot, Meet's way: large round targets that say on or off at a glance.
+   The name plate moves to the preview's top corner, so it has the full width and a long name is never cut
+   to make room for the toggles. */
+.strata-call-prejoin__stage { position: relative; --strata-call-prejoin-toggles: 6.25rem; }
+.strata-call-prejoin__stage .strata-call-tile__plate { top: 8px; bottom: auto; max-width: calc(100% - 16px); }
+.strata-call-prejoin__toggles {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  width: var(--strata-call-prejoin-toggles);
+}
+.strata-call-prejoin__toggle { display: inline-flex; }
+.strata-call-prejoin__toggle .s-button-icon { width: 2.75rem; height: 2.75rem; border-radius: 9999px; }
+.strata-call-prejoin__toggle .s-button-icon:not(:disabled) { background: color-mix(in srgb, var(--bg-raised) 92%, transparent); color: var(--fg); }
+.strata-call-prejoin__toggle[data-off] .s-button-icon,
+.strata-call-prejoin__toggle[data-off] .s-button-icon:not(:disabled) { background: var(--tone-danger-fg); color: var(--bg-surface); }
+.strata-call-prejoin__devices { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 0; }
+.strata-call-prejoin__side { display: grid; gap: 12px; flex: 1 0 15rem; min-width: 0; max-width: 20rem; align-content: center; justify-items: start; }
+@container strata-call-prejoin (max-width: 39rem) {
+  .strata-call-prejoin__preview,
+  .strata-call-prejoin__side { max-width: none; }
+}
+.strata-call-prejoin__title { margin: 0; font-size: 1.125rem; line-height: 1.625rem; font-weight: 600; color: var(--fg); }
+.strata-call-prejoin__when { margin: -8px 0 0; font-size: .875rem; color: var(--fg-muted); }
+.strata-call-prejoin__who { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .8125rem; color: var(--fg-muted); }
+.strata-call-prejoin__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+.strata-call-prejoin__lobby { display: grid; gap: 12px; justify-items: start; }
+.strata-call-prejoin__line { margin: 0; font-size: .875rem; color: var(--fg); }
+.strata-call-panel { width: 18rem; }
+
+/* ---- the scheduled meeting ------------------------------------------------------------------------------ */
+.strata-call-meeting__organizer { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .8125rem; color: var(--fg-muted); }
+
+/* ---- the presenter stage -------------------------------------------------------------------------------- */
+/* The share fills the stage; the filmstrip is a right rail from 1100px of stage width, a bottom strip below. */
+.strata-call-share {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  container-type: inline-size;
+}
+.strata-call-share__bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 4px 6px 4px 12px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  flex: none;
+}
+.strata-call-share__bar[data-own] { background: var(--bg-raised); border-color: var(--border-strong); }
+.strata-call-share__title { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; color: var(--fg); font-size: .875rem; }
+.strata-call-share__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.strata-call-share__by { flex: none; color: var(--fg-muted); font-size: .8125rem; }
+.strata-call-share__actions { display: flex; align-items: center; gap: 12px; margin-left: auto; flex: none; }
+.strata-call-share__follow { display: inline-flex; align-items: center; gap: 8px; }
+.strata-call-share__following { color: var(--fg-muted); font-size: .8125rem; }
+.strata-call-share__switch { flex: none; }
+.strata-call-share__access { display: inline-flex; align-items: baseline; gap: 6px; color: var(--fg-muted); font-size: .8125rem; }
+.strata-call-share__body { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+.strata-call-share__main { position: relative; display: flex; flex: 1; min-height: 0; min-width: 0; }
+.strata-call-share__main > .strata-call-tile { height: 100%; }
+.strata-call-share__content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+.strata-call-share__content[hidden] { display: none; }
+.strata-call-share__own {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--border-strong);
+}
+.strata-call-share__own .strata-call-tile { width: 320px; height: 180px; flex: none; }
+.strata-call-share__own-text { margin: 0; font-size: .875rem; color: var(--fg-muted); }
+.strata-call-share__film { display: flex; gap: 8px; flex: none; height: 90px; margin: 0; padding: 0; list-style: none; overflow-x: auto; }
+.strata-call-share__slot { flex: 0 1 160px; min-width: 112px; height: 90px; }
+.strata-call-share__back { width: 100%; height: 100%; justify-content: center; white-space: normal; text-align: center; }
+.strata-call-share__more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  background: var(--bg-sunken);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+  color: var(--fg);
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+@container (min-width: 1100px) {
+  .strata-call-share__body { flex-direction: row; }
+  .strata-call-share__film { flex-direction: column; width: 200px; height: auto; overflow-x: hidden; overflow-y: auto; }
+  .strata-call-share__slot { flex: none; width: 200px; min-width: 0; height: 112px; }
+}
+
+/* ---- the share picker ----------------------------------------------------------------------------------- */
+.strata-call-pick { display: grid; gap: 20px; }
+.strata-call-pick__section { display: grid; gap: 8px; justify-items: stretch; }
+.strata-call-pick__section > .s-button { justify-self: start; }
+.strata-call-pick__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.strata-call-pick__title { margin: 0; font-size: .875rem; font-weight: 600; color: var(--fg); }
+.strata-call-pick__note { margin: 0; font-size: .75rem; line-height: 1rem; color: var(--fg-muted); }
+.strata-call-pick__list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; max-height: 18rem; overflow-y: auto; }
+.strata-call-pick__file { width: 100%; height: auto; min-height: 2.5rem; justify-content: flex-start; padding-top: 6px; padding-bottom: 6px; text-align: left; }
+.strata-call-pick__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--fg); font-weight: 500; }
+.strata-call-pick__where { margin-left: auto; padding-left: 12px; flex: none; color: var(--fg-muted); font-size: .75rem; font-weight: 400; }
+.strata-call-pick__wait { display: grid; gap: 10px; padding: 8px 4px; }
+.strata-call-pick__empty { display: grid; gap: 8px; justify-items: start; margin: 0; padding: 12px; border-radius: var(--radius-md); background: var(--bg-sunken); color: var(--fg-muted); font-size: .8125rem; }
+.strata-call-pick__empty p { margin: 0; }
+
+/* ---- a shared file that can't be shown ------------------------------------------------------------------ */
+.strata-call-access {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 32px;
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--border-strong);
+  text-align: center;
+}
+.strata-call-access__icon { display: inline-flex; padding: 10px; border-radius: var(--radius-lg); background: var(--bg-sunken); color: var(--fg-muted); }
+.strata-call-access__kind { margin: 0; color: var(--fg-faint); font-size: .75rem; }
+.strata-call-access__line { display: grid; gap: 4px; max-width: 28rem; }
+.strata-call-access__text { margin: 0; color: var(--fg); font-size: 1rem; font-weight: 600; }
+.strata-call-access__detail { margin: 0; color: var(--fg-muted); font-size: .875rem; }
+
+/* ---- background effects --------------------------------------------------------------------------------- */
+.strata-call-effects { display: grid; gap: 12px; }
+.strata-call-effects__preview { overflow: hidden; border-radius: var(--radius-lg); aspect-ratio: 16 / 9; background: var(--bg-sunken); }
+.strata-call-effects__preview .strata-call-tile { height: 100%; }
+.strata-call-effects__line { display: flex; align-items: center; gap: 8px; min-height: 1.25rem; color: var(--fg-muted); font-size: .8125rem; }
+.strata-call-effects__line:empty { display: none; }
+.strata-call-effects__error { color: var(--tone-danger-fg); }
+.strata-call-effects__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+/* A thumbnail is a pressed-state button the size of a small 16:9 frame. */
+.strata-call-effect { position: relative; width: 100%; height: auto; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; justify-content: center; }
+.strata-call-effect__swatch { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--bg-sunken); color: var(--fg-muted); }
+.strata-call-effect__swatch[data-effect="blur-light"] { background: linear-gradient(135deg, color-mix(in srgb, var(--fg) 10%, var(--bg-sunken)), var(--bg-sunken)); }
+.strata-call-effect__swatch[data-effect="blur-strong"] { background: linear-gradient(135deg, color-mix(in srgb, var(--fg) 22%, var(--bg-sunken)), color-mix(in srgb, var(--fg) 6%, var(--bg-sunken))); }
+.strata-call-effect__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.strata-call-effect__caption {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  padding: 0 4px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--bg-raised) 90%, transparent);
+  color: var(--fg);
+  font-size: .6875rem;
+  line-height: 1rem;
+}
+.strata-call-effect__busy { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--bg-raised) 60%, transparent); color: var(--fg); }
+.strata-call-effect__busy svg { animation: strataCallSpin 1s linear infinite; }
+@keyframes strataCallSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .strata-call-effect__busy svg { animation: none; } }
+.strata-call-effect__add { flex-direction: column; gap: 4px; border-style: dashed; }
+
+/* ---- settings ------------------------------------------------------------------------------------------- */
+.strata-call-settings { display: grid; gap: 16px; min-height: 22rem; align-content: start; }
+.strata-call-settings__panel { display: grid; gap: 16px; align-content: start; }
+.strata-call-settings__preview { overflow: hidden; max-width: 24rem; border-radius: var(--radius-lg); aspect-ratio: 16 / 9; }
+.strata-call-settings__preview .strata-call-tile { height: 100%; }
+.strata-call-settings__devices { padding: 0; }
+.strata-call-settings__row { display: grid; gap: 6px; justify-items: start; }
+.strata-call-settings__label { margin: 0; font-size: .8125rem; font-weight: 500; color: var(--fg); }
+.strata-call-settings__help { margin: 0; font-size: .75rem; line-height: 1rem; color: var(--fg-muted); }
+.strata-call-keys { width: 100%; border-collapse: collapse; font-size: .8125rem; color: var(--fg); }
+.strata-call-keys th { padding: 6px 8px; text-align: left; font-weight: 500; color: var(--fg-muted); border-bottom: 1px solid var(--border-subtle); }
+.strata-call-keys td { padding: 8px; border-bottom: 1px solid var(--border-subtle); }
+.strata-call-keys td:first-child { width: 10rem; }
+
+/* ---- reactions ------------------------------------------------------------------------------------------ */
+.strata-call-reactions { width: auto; }
+.strata-call-reactions__body { display: grid; gap: 8px; padding: 8px; justify-items: stretch; }
+.strata-call-reactions__row { display: flex; gap: 2px; }
+.strata-call-reactions__emoji { font-size: 1.25rem; }
+
+/* ---- side panels (people, chat, transcript) ---------------------------------------------------------------------- */
+.strata-call-side {
+  display: flex;
+  flex-direction: column;
+  width: 20rem;
+  height: 100%;
+  min-height: 0;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+.strata-call-side__head { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--border-subtle); flex: none; }
+.strata-call-side__title { display: flex; align-items: baseline; gap: 6px; margin: 0; font-size: .875rem; font-weight: 600; color: var(--fg); }
+.strata-call-side__count { color: var(--fg-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.strata-call-side__actions { display: inline-flex; gap: 2px; margin-left: auto; }
+.strata-call-side__body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; display: grid; gap: 16px; align-content: start; }
+.strata-call-side__foot { flex: none; padding: 8px 12px 12px; border-top: 1px solid var(--border-subtle); }
+
+/* ---- people --------------------------------------------------------------------------------------------- */
+.strata-call-people__tools { display: grid; gap: 8px; }
+.strata-call-people__invite { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 4px 4px 8px; border-radius: var(--radius-md); background: var(--bg-sunken); }
+.strata-call-people__link { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg-muted); font-family: var(--font-mono); font-size: .75rem; }
+.strata-call-people__empty { margin: 0; color: var(--fg-muted); font-size: .8125rem; }
+.strata-call-people__section { display: grid; gap: 4px; }
+.strata-call-people__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 1.5rem; }
+.strata-call-people__title { margin: 0; color: var(--fg-muted); font-size: .75rem; font-weight: 600; }
+.strata-call-people__list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.strata-call-people__row { display: flex; align-items: center; gap: 8px; min-height: 2.25rem; padding: 2px 0; }
+.strata-call-people__name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg); font-size: .8125rem; }
+.strata-call-people__marks { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; flex: none; }
+.strata-call-people__admit { display: inline-flex; gap: 4px; margin-left: auto; flex: none; }
+
+/* ---- chat ----------------------------------------------------------------------------------------------- */
+.strata-call-chat .strata-call-side__body { display: flex; flex-direction: column; }
+.strata-call-chat__list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.strata-call-chat__wait { display: grid; gap: 10px; }
+.strata-call-chat__note { display: grid; gap: 8px; justify-items: start; margin: auto 0 0; color: var(--fg-muted); font-size: .8125rem; }
+.strata-call-chat__note p { margin: 0; }
+
+/* ---- transcript ----------------------------------------------------------------------------------------- */
+.strata-call-transcript .strata-call-side__body { gap: 12px; }
+.strata-call-transcript__list { display: grid; gap: 12px; align-content: start; }
+.strata-call-transcript__runs { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.strata-call-transcript__run { display: grid; gap: 2px; }
+.strata-call-transcript__who { display: flex; align-items: baseline; gap: 8px; margin: 0; }
+.strata-call-transcript__speaker { color: var(--fg); font-size: .8125rem; font-weight: 600; }
+.strata-call-transcript__at { color: var(--fg-muted); font-size: .75rem; font-variant-numeric: tabular-nums; }
+.strata-call-transcript__text { margin: 0; color: var(--fg); font-size: .875rem; line-height: 1.375rem; overflow-wrap: anywhere; }
+.strata-call-transcript__text[data-partial] { color: var(--fg-muted); }
+.strata-call-transcript__empty { display: grid; gap: 8px; justify-items: start; margin: 0; color: var(--fg-muted); font-size: .8125rem; }
+.strata-call-transcript__empty p { margin: 0; }
+.strata-call-transcript__paused { margin: 0; color: var(--fg-muted); font-size: .75rem; font-weight: 600; }
+.strata-call-transcript__foot { display: grid; gap: 8px; justify-items: center; }
+.strata-call-transcript__note { margin: 0; justify-self: stretch; color: var(--fg-muted); font-size: .75rem; line-height: 1.125rem; }
+
+/* ---- the lobby ------------------------------------------------------------------------------------------ */
+.strata-call-lobby {
+  display: grid;
+  grid-template-columns: minmax(0, 36rem) minmax(15rem, 20rem);
+  justify-content: center;
+  gap: 32px;
+  align-items: center;
+  width: 100%;
+  max-width: 60rem;
+  margin: 0 auto;
+}
+.strata-call-lobby:not(:has(.strata-call-lobby__preview)) { grid-template-columns: minmax(0, 24rem); }
+.strata-call-lobby__preview { overflow: hidden; border-radius: var(--radius-lg); aspect-ratio: 16 / 9; }
+.strata-call-lobby__preview .strata-call-tile { height: 100%; }
+.strata-call-lobby__side { display: grid; gap: 12px; align-content: center; justify-items: stretch; }
+.strata-call-lobby__title { margin: 0; font-size: 1.125rem; line-height: 1.625rem; font-weight: 600; color: var(--fg); }
+.strata-call-lobby__line { display: grid; gap: 4px; }
+.strata-call-lobby__text { margin: 0; font-size: .875rem; font-weight: 500; color: var(--fg); }
+.strata-call-lobby__detail { margin: 0; font-size: .8125rem; color: var(--fg-muted); }
+.strata-call-lobby__actions { display: flex; align-items: center; gap: 8px; }
+
+/* ---- captions ------------------------------------------------------------------------------------------- */
+.strata-call-captions { display: flex; justify-content: center; width: 100%; pointer-events: none; }
+.strata-call-captions__lines {
+  display: grid;
+  gap: 2px;
+  max-width: 48rem;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-float);
+  list-style: none;
+}
+.strata-call-captions__lines:empty { display: none; }
+.strata-call-captions__line { color: var(--fg); font-size: 1rem; line-height: 1.5rem; }
+.strata-call-captions__line[data-partial] .strata-call-captions__text { color: var(--fg-muted); }
+.strata-call-captions__speaker { margin-right: 8px; color: var(--fg-muted); font-size: .8125rem; font-weight: 600; }
+.strata-call-captions__note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--bg-raised) 92%, transparent);
+  color: var(--fg-muted);
+  font-size: .8125rem;
+  pointer-events: auto;
+}
+
+/* ---- recording ------------------------------------------------------------------------------------------ */
+.strata-call-rec { display: inline-flex; align-items: center; gap: 8px; color: var(--fg); font-size: .8125rem; }
+.strata-call-rec__line { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+.strata-call-rec__dot { width: 8px; height: 8px; border-radius: 9999px; background: var(--tone-danger-fg); flex: none; }
+.strata-call-rec[data-state="paused"] .strata-call-rec__dot { background: transparent; box-shadow: inset 0 0 0 1.5px var(--tone-danger-fg); }
+.strata-call-rec[data-state="starting"] .strata-call-rec__dot,
+.strata-call-rec[data-state="stopping"] .strata-call-rec__dot { opacity: .5; }
+.strata-call-rec[data-state="failed"] .strata-call-rec__text { color: var(--tone-danger-fg); }
+.strata-call-rec__text { white-space: nowrap; }
+.strata-call-rec__clock { color: var(--fg-muted); font-variant-numeric: tabular-nums; }

@@ -1,0 +1,569 @@
+/* DiagramCanvas: an infinite whiteboard. Plain CSS on the tokens; shape colours are canvas-local custom
+   properties set per `data-color` (a pastel fill and a deeper stroke), redefined under `.dark`. Green is
+   status only, so there is no green sticky; "teal" is the cool hue. */
+.strata-canvas {
+  --strata-cv-paper: var(--bg-sunken);
+  --strata-cv-dot: color-mix(in srgb, var(--fg) 14%, transparent);
+  --strata-cv-ink: var(--fg);
+  /* Selection is blue on every whiteboard people know; the neutral accent reads as ink on a board. */
+  --strata-cv-select: var(--chart-1);
+  --strata-cv-guide: var(--tone-danger-fg);
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  background-color: var(--strata-cv-paper);
+  background-image: radial-gradient(circle, var(--strata-cv-dot) 1px, transparent 1.2px);
+  background-size: var(--strata-canvas-grid, 24px) var(--strata-canvas-grid, 24px);
+  background-position: var(--strata-canvas-gx, 0) var(--strata-canvas-gy, 0);
+  font-family: var(--font-sans);
+  color: var(--fg);
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+/* Focus by keyboard shows a ring; focus from a click on the board does not (the selection shows). */
+/* The base `:where([tabindex]):focus-visible` outline sits 2 px outside the board and reads as a black rule under
+   the page header; the board draws its own inset ring instead. */
+.strata-canvas:focus-visible { outline: none; }
+.strata-canvas:focus-visible:not([data-pointer]) { box-shadow: inset 0 0 0 2px var(--accent); }
+
+.strata-canvas [data-color="yellow"] { --cv-fill: #fff1a8; --cv-stroke: #9a6b00; }
+.strata-canvas [data-color="orange"] { --cv-fill: #ffdcb8; --cv-stroke: #c4531f; }
+.strata-canvas [data-color="pink"] { --cv-fill: #ffd6e6; --cv-stroke: #c2477f; }
+.strata-canvas [data-color="violet"] { --cv-fill: #e6ddff; --cv-stroke: #6a4fc4; }
+.strata-canvas [data-color="blue"] { --cv-fill: #d4e6ff; --cv-stroke: #2a6fc9; }
+.strata-canvas [data-color="teal"] { --cv-fill: #ccefeb; --cv-stroke: #007a7a; }
+.strata-canvas [data-color="grey"] { --cv-fill: #e8e8ec; --cv-stroke: #666871; }
+.strata-canvas [data-color="white"] { --cv-fill: var(--bg-surface); --cv-stroke: var(--fg); }
+.strata-canvas [data-color="ink"] { --cv-fill: var(--fg); --cv-stroke: var(--fg); }
+.dark .strata-canvas [data-color="yellow"] { --cv-fill: #5c4d12; --cv-stroke: #f0c94a; }
+.dark .strata-canvas [data-color="orange"] { --cv-fill: #5e3a1c; --cv-stroke: #f39a5d; }
+.dark .strata-canvas [data-color="pink"] { --cv-fill: #5a2a40; --cv-stroke: #f08cb6; }
+.dark .strata-canvas [data-color="violet"] { --cv-fill: #3d3266; --cv-stroke: #b6a2ff; }
+.dark .strata-canvas [data-color="blue"] { --cv-fill: #1f3a5e; --cv-stroke: #7fb0f5; }
+.dark .strata-canvas [data-color="teal"] { --cv-fill: #17454a; --cv-stroke: #6fd6d0; }
+.dark .strata-canvas [data-color="grey"] { --cv-fill: #3a3b42; --cv-stroke: #b4b5bd; }
+
+.strata-canvas__surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+.strata-canvas__surface[data-cursor="grab"] { cursor: grab; }
+.strata-canvas__surface[data-cursor="grabbing"] { cursor: grabbing; }
+.strata-canvas__surface[data-cursor="crosshair"] { cursor: crosshair; }
+.strata-canvas__surface[data-cursor="text"] { cursor: text; }
+
+/* shapes */
+.strata-canvas__sticky { fill: var(--cv-fill); }
+.strata-canvas__sticky-shadow { fill: color-mix(in srgb, var(--fg) 10%, transparent); }
+.strata-canvas__geo { fill: var(--cv-fill); stroke: var(--cv-stroke); stroke-linejoin: round; }
+.strata-canvas [data-color="white"] > .strata-canvas__geo { stroke: color-mix(in srgb, var(--fg) 70%, transparent); }
+.strata-canvas__frame { fill: var(--bg-surface); stroke: var(--border-subtle); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.strata-canvas__frame-chip { display: flex; height: 100%; align-items: flex-start; }
+.strata-canvas__frame-chip > span {
+  max-width: 100%;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: var(--cv-fill, var(--bg-sunken));
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.strata-canvas [data-color="white"] .strata-canvas__frame-chip > span,
+.strata-canvas [data-color="ink"] .strata-canvas__frame-chip > span { background-color: var(--bg-sunken); }
+.strata-canvas__draw { fill: none; stroke: var(--cv-stroke, var(--fg)); stroke-linecap: round; stroke-linejoin: round; }
+.strata-canvas__connector-line { fill: none; stroke: var(--cv-stroke, var(--fg)); stroke-linejoin: round; stroke-linecap: round; }
+.strata-canvas__connector-hit { fill: none; stroke: transparent; stroke-width: 12px; }
+.strata-canvas__arrow { fill: var(--cv-stroke, var(--fg)); stroke: var(--cv-stroke, var(--fg)); stroke-width: 1px; stroke-linejoin: round; }
+.strata-canvas__ref { fill: var(--accent); }
+.strata-canvas__fo { overflow: visible; pointer-events: none; }
+.strata-canvas__text {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--fg);
+  line-height: 1.3;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.strata-canvas__text[data-type="sticky"] { justify-content: flex-start; }
+.strata-canvas__text[data-type="sticky"][data-align="middle"] { justify-content: safe center; }
+.strata-canvas__text[data-type="text"] { justify-content: flex-start; overflow: visible; height: auto; }
+.strata-canvas [data-color="ink"] > .strata-canvas__fo .strata-canvas__text[data-type="geo"] { color: var(--bg-surface); }
+.strata-canvas__label { display: flex; align-items: center; justify-content: center; height: 100%; }
+.strata-canvas__label > span {
+  max-width: 100%;
+  padding: 2px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background-color: var(--bg-surface);
+  color: var(--fg);
+  font-size: 14px;
+  line-height: 1.4;
+  /* long labels wrap onto more lines (the pill grows, see labelBox) rather than being cut */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.strata-canvas__label > span { border-radius: 12px; }
+
+/* selection, handles, guides */
+.strata-canvas__selbox, .strata-canvas__selitem { fill: none; stroke: var(--strata-cv-select); stroke-width: 1.5px; pointer-events: none; }
+.strata-canvas__selitem { stroke-width: 1px; }
+.strata-canvas__handle { fill: var(--bg-surface); stroke: var(--strata-cv-select); stroke-width: 1.5px; }
+.strata-canvas__handle[data-dir="n"], .strata-canvas__handle[data-dir="s"] { cursor: ns-resize; }
+.strata-canvas__handle[data-dir="e"], .strata-canvas__handle[data-dir="w"] { cursor: ew-resize; }
+.strata-canvas__handle[data-dir="nw"], .strata-canvas__handle[data-dir="se"] { cursor: nwse-resize; }
+.strata-canvas__handle[data-dir="ne"], .strata-canvas__handle[data-dir="sw"] { cursor: nesw-resize; }
+.strata-canvas__endpoint { fill: var(--bg-surface); stroke: var(--strata-cv-select); stroke-width: 2px; cursor: move; }
+.strata-canvas__add { cursor: pointer; opacity: .9; }
+.strata-canvas__add circle { fill: var(--bg-surface); stroke: var(--strata-cv-select); stroke-width: 1.5px; }
+.strata-canvas__add path { stroke: var(--strata-cv-select); stroke-width: 1.5px; stroke-linecap: round; }
+.strata-canvas__add:hover circle { fill: var(--strata-cv-select); }
+.strata-canvas__add:hover path { stroke: var(--bg-surface); }
+.strata-canvas__guide { stroke: var(--strata-cv-guide); stroke-width: 1px; pointer-events: none; }
+.strata-canvas__marquee { fill: color-mix(in srgb, var(--strata-cv-select) 8%, transparent); stroke: var(--strata-cv-select); stroke-width: 1px; pointer-events: none; }
+.strata-canvas__target { fill: none; stroke: var(--strata-cv-select); stroke-width: 2px; stroke-dasharray: 4 3; pointer-events: none; }
+.strata-canvas__preview { fill: color-mix(in srgb, var(--strata-cv-select) 6%, transparent); stroke: var(--strata-cv-select); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.strata-canvas__preview-line { stroke: var(--strata-cv-select); stroke-width: 2px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+
+/* people */
+.strata-canvas__peer { pointer-events: none; transition: transform 90ms linear; }
+.strata-canvas__peer path { fill: currentColor; stroke: var(--bg-surface); stroke-width: 1.25px; stroke-linejoin: round; }
+.strata-canvas__peer-name > span {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.strata-canvas__peer-sel { fill: none; stroke-width: 2px; pointer-events: none; }
+
+/* text editor overlay */
+.strata-canvas__editor {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  line-height: 1.3;
+  resize: none;
+  outline: none;
+  overflow: hidden;
+  transform-origin: center;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.strata-canvas__editor[data-type="geo"] { padding-top: 0; display: block; }
+.strata-canvas__editor[data-type="connector"], .strata-canvas__editor[data-type="frame"] {
+  background-color: var(--bg-surface);
+  box-shadow: 0 0 0 1.5px var(--strata-cv-select);
+}
+.strata-canvas__editor[data-type="frame"] { font-weight: 500; color: var(--fg-muted); }
+
+/* chrome */
+.strata-canvas__toolbar, .strata-canvas__corner, .strata-canvas__selbar {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-float);
+  user-select: none;
+}
+.strata-canvas__toolbar { left: 50%; bottom: 16px; transform: translateX(-50%); }
+.strata-canvas__toolslot { display: contents; }
+.strata-canvas__corner--left { left: 16px; bottom: 16px; }
+.strata-canvas__corner--right { right: 16px; bottom: 16px; }
+.strata-canvas__corner:empty { display: none; }
+.strata-canvas__selbar { transform: translateX(-50%); z-index: 2; }
+.strata-canvas__tool, .strata-canvas__chip, .strata-canvas__zoom {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.strata-canvas__chip { min-width: 28px; height: 28px; }
+.strata-canvas__chip--text { padding-inline: 8px; color: var(--fg); }
+.strata-canvas__zoom { min-width: 48px; color: var(--fg); font-variant-numeric: tabular-nums; }
+.strata-canvas__tool:hover, .strata-canvas__chip:hover, .strata-canvas__zoom:hover { background-color: var(--bg-sunken); color: var(--fg); }
+.strata-canvas__tool[aria-pressed="true"], .strata-canvas__chip[aria-pressed="true"] { background-color: var(--fg); color: var(--bg-surface); }
+.strata-canvas__tool:disabled { opacity: .4; cursor: default; background: transparent; }
+.strata-canvas__tool:focus-visible, .strata-canvas__chip:focus-visible, .strata-canvas__zoom:focus-visible, .strata-canvas__swatch:focus-visible, .strata-canvas__template:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.strata-canvas__icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4px; stroke-linecap: round; stroke-linejoin: round; }
+.strata-canvas__chip svg { width: 18px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4px; }
+.strata-canvas__sep { width: 1px; height: 20px; margin-inline: 4px; background-color: var(--border-subtle); }
+.strata-canvas__swatches { display: flex; gap: 4px; padding-inline: 4px; }
+.strata-canvas__swatch {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  background-color: var(--cv-fill);
+  cursor: pointer;
+}
+.strata-canvas__swatch[data-color="white"] { background-color: #fff; }
+.strata-canvas__swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 3.5px var(--fg); }
+
+/* The template strip is centred in the board you can see: below any chrome the host floats over the top edge
+   (--strata-canvas-inset-top) and above the tools' row, wrapping on a narrow board and shedding the hint and the
+   thumbnails on a short one, so it is never cut off. The empty area lets pointers through to the paper. */
+.strata-canvas__empty {
+  position: absolute;
+  inset: var(--strata-canvas-inset-top, 0px) 0 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 16px;
+  padding: 24px 16px;
+  overflow: hidden;
+  text-align: center;
+  pointer-events: none;
+}
+.strata-canvas__empty > * { pointer-events: auto; }
+.strata-canvas__empty-title { margin: 0; font-size: 15px; font-weight: 500; color: var(--fg); }
+.strata-canvas__empty-hint { margin: 0; font-size: 13px; color: var(--fg-muted); }
+.strata-canvas__empty-hint kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--border-subtle);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  font: inherit;
+  font-size: 12px;
+}
+.strata-canvas__templates { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 100%; }
+.strata-canvas__template {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 132px;
+  padding: 12px 12px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color var(--duration-quick, 120ms) var(--ease-move, ease);
+}
+.strata-canvas__template:hover { border-color: var(--border-strong, var(--fg-muted)); }
+.strata-canvas__thumb { width: 100%; height: auto; fill: var(--bg-sunken); stroke: var(--fg-muted); stroke-width: 1px; }
+.strata-canvas__thumb [data-color] { fill: var(--cv-fill); stroke: none; }
+.strata-canvas__thumb .strata-canvas__thumb-frame { fill: var(--bg-surface); stroke: var(--border-subtle); }
+
+.strata-canvas__help {
+  position: absolute;
+  right: 16px;
+  bottom: 64px;
+  max-height: calc(100% - 96px);
+  overflow: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-float);
+  font-size: 12px;
+  user-select: text;
+}
+.strata-canvas__help table { border-collapse: collapse; }
+.strata-canvas__help th { padding: 3px 16px 3px 0; text-align: left; font-weight: 400; color: var(--fg-muted); }
+.strata-canvas__help td { padding: 3px 0; color: var(--fg); font-family: var(--font-mono); white-space: nowrap; }
+
+.strata-canvas__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strata-canvas__peer { transition: none; }
+}
+
+/* drop target, tooltips with keys, section tint, peer cursor shadow */
+/* a ring outside the section, never a fill that muddies into the section's tint */
+.strata-canvas__drop { fill: none; stroke: var(--strata-cv-select); stroke-width: 2px; pointer-events: none; }
+.strata-canvas__tool { position: relative; }
+/* A tool with a key badge is wider and its icon moves left, so the badge never touches the icon. */
+.strata-canvas__tool:has(> .strata-canvas__key) { min-width: 40px; padding-right: 10px; padding-left: 2px; }
+.strata-canvas__key {
+  position: absolute;
+  right: 4px;
+  bottom: 3px;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--fg-muted);
+  opacity: .8;
+  pointer-events: none;
+}
+.strata-canvas__tool[aria-pressed="true"] .strata-canvas__key { color: var(--bg-surface); }
+.strata-canvas__tool[data-tip]:hover::after, .strata-canvas__tool[data-tip]:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background-color: var(--fg);
+  color: var(--bg-surface);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 3;
+}
+.strata-canvas [data-color] > .strata-canvas__frame { fill: color-mix(in srgb, var(--cv-fill) 42%, var(--bg-surface)); }
+.strata-canvas [data-color="white"] > .strata-canvas__frame, .strata-canvas [data-color="ink"] > .strata-canvas__frame { fill: var(--bg-surface); }
+.strata-canvas__peer path { filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / .3)); }
+.strata-canvas__peer-name > span { box-shadow: 0 1px 3px rgb(0 0 0 / .2); }
+.strata-canvas__thumb .strata-canvas__thumb-blank { fill: var(--bg-surface); stroke: var(--border-subtle); stroke-dasharray: 3 3; }
+
+/* an untitled section: its name is a muted placeholder, as FigJam's "Section" */
+.strata-canvas__frame-chip > span[data-placeholder] { color: var(--fg-muted); font-weight: 400; }
+
+/* rotate from just outside a corner; the cursor is a curved arrow */
+.strata-canvas__rotate-zone {
+  fill: transparent;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M5 12a7 7 0 0 1 12-5l2 2M19 4v5h-5' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M5 12a7 7 0 0 1 12-5l2 2M19 4v5h-5' fill='none' stroke='%23111' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 12 12, grab;
+}
+
+/* template pictures on one paper */
+.strata-canvas__thumb .strata-canvas__thumb-paper { fill: var(--bg-sunken); stroke: none; }
+.strata-canvas__template { box-shadow: var(--shadow-xs, 0 1px 2px rgb(0 0 0 / .04)); }
+.strata-canvas__template:hover { box-shadow: var(--shadow-float); }
+.strata-canvas__empty-title { font-size: 16px; font-weight: 600; }
+
+/* A narrow board (a side panel open): the tools move to the left so they never run under the zoom corner, and
+   below that the key letters go (the tooltips still carry them). */
+.strata-canvas { container-type: size; container-name: strata-canvas; }
+/* Centred, the tools (about 580 px) clear the zoom corner (about 230 px) from 1100 px; left-aligned, from 860 px. */
+@container strata-canvas (max-width: 1100px) {
+  .strata-canvas__toolbar { left: 16px; transform: none; }
+}
+@container strata-canvas (max-width: 860px) {
+  .strata-canvas__key { display: none; }
+  .strata-canvas__tool:has(> .strata-canvas__key) { min-width: 32px; padding: 0; }
+  /* the zoom corner goes to the top right, out of the tools' row; help opens under it */
+  .strata-canvas__corner--right { top: calc(16px + var(--strata-canvas-inset-top, 0px)); bottom: auto; }
+  .strata-canvas__help { top: calc(64px + var(--strata-canvas-inset-top, 0px)); bottom: auto; }
+}
+@container strata-canvas (max-height: 520px) {
+  .strata-canvas__empty-hint, .strata-canvas__thumb { display: none; }
+  .strata-canvas__template { padding: 8px 12px; }
+}
+
+/* CanvasNotice: the board's place-holder on its own dotted paper */
+.strata-canvas-notice {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: var(--bg-sunken);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--fg) 14%, transparent) 1px, transparent 1.2px);
+  background-size: 24px 24px;
+  font-family: var(--font-sans);
+  color: var(--fg);
+}
+.strata-canvas-notice__card {
+  display: flex;
+  max-width: 400px;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 32px 24px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg, 12px);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-float);
+  text-align: center;
+}
+.strata-canvas-notice[aria-busy] .strata-canvas-notice__card { border-color: transparent; background: transparent; box-shadow: none; }
+.strata-canvas-notice__icon {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 4px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background-color: var(--bg-sunken);
+  color: var(--fg-muted);
+}
+.strata-canvas-notice__icon > svg { width: 20px; height: 20px; }
+.strata-canvas-notice__card[data-tone="danger"] .strata-canvas-notice__icon { background-color: var(--tone-danger-bg, var(--bg-sunken)); color: var(--tone-danger-fg); }
+.strata-canvas-notice__title { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--fg); }
+.strata-canvas-notice__body { margin: 0; font-size: 13px; line-height: 1.5; color: var(--fg-muted); }
+.strata-canvas-notice__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.strata-canvas-notice__spinner {
+  width: 20px;
+  height: 20px;
+  margin-bottom: 4px;
+  border: 2px solid color-mix(in srgb, var(--fg) 15%, transparent);
+  border-top-color: var(--fg-muted);
+  border-radius: 50%;
+  animation: strata-canvas-spin 800ms linear infinite;
+}
+@keyframes strata-canvas-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .strata-canvas-notice__spinner { animation-duration: 2400ms; } }
+
+/* arrange menu, right-click menu, find, minimap, lock mark, import flash */
+.strata-canvas__popwrap { position: relative; display: inline-flex; }
+.strata-canvas__menu {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  min-width: 200px;
+  flex-direction: column;
+  padding: 4px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-float);
+  font-size: 13px;
+  user-select: none;
+}
+.strata-canvas__menu--pop { top: calc(100% + 8px); left: 50%; transform: translateX(-50%); }
+.strata-canvas__menuitem {
+  display: flex;
+  height: 30px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.strata-canvas__menuitem > span { flex: 1; white-space: nowrap; }
+.strata-canvas__menuitem > kbd { color: var(--fg-muted); font-family: var(--font-sans); font-size: 12px; white-space: nowrap; }
+.strata-canvas__menuitem > .strata-canvas__icon { color: var(--fg-muted); }
+.strata-canvas__menuitem:hover:not(:disabled), .strata-canvas__menuitem:focus-visible { background-color: var(--bg-sunken); outline: none; }
+.strata-canvas__menuitem:disabled { color: var(--fg-muted); opacity: .55; cursor: default; }
+.strata-canvas__menuitem[data-danger] { color: var(--tone-danger-fg); }
+.strata-canvas__menusep { height: 1px; margin: 4px 2px; background-color: var(--border-subtle); }
+
+.strata-canvas__find {
+  position: absolute;
+  top: calc(16px + var(--strata-canvas-inset-top, 0px));
+  right: 16px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 4px 4px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-float);
+  color: var(--fg-muted);
+}
+.strata-canvas__find-input {
+  width: 200px;
+  height: 28px;
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+.strata-canvas__find-count { min-width: 64px; padding-right: 4px; font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.strata-canvas__find:focus-within { border-color: var(--border-hover); box-shadow: var(--focus-ring-field); }
+.strata-canvas__find .strata-canvas__find-input:focus, .strata-canvas__find .strata-canvas__find-input:focus-visible { outline: none; box-shadow: none; border: 0; }
+.strata-canvas__chip--text { gap: 6px; }
+
+.strata-canvas__minimap {
+  position: absolute;
+  right: 16px;
+  bottom: 64px;
+  z-index: 2;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-float);
+  cursor: pointer;
+}
+.strata-canvas__minimap > svg { display: block; touch-action: none; }
+.strata-canvas__mini-shape { fill: color-mix(in srgb, var(--fg) 22%, transparent); }
+.strata-canvas__mini-shape[data-color] { fill: var(--cv-fill); stroke: var(--cv-stroke); stroke-width: .5px; }
+.strata-canvas__mini-frame { fill: var(--bg-sunken); stroke: var(--border-subtle); stroke-width: 1px; }
+.strata-canvas__mini-view { fill: color-mix(in srgb, var(--strata-cv-select) 8%, transparent); stroke: var(--strata-cv-select); stroke-width: 1.5px; }
+
+.strata-canvas__lockmark { pointer-events: none; }
+.strata-canvas__lockmark circle { fill: var(--bg-surface); stroke: var(--border-subtle); stroke-width: 1px; }
+.strata-canvas__lockmark path { fill: none; stroke: var(--fg-muted); stroke-width: 1.6px; stroke-linecap: round; stroke-linejoin: round; }
+
+.strata-canvas__flash {
+  position: absolute;
+  left: 50%;
+  bottom: 72px;
+  z-index: 3;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--fg);
+  color: var(--bg-surface);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* Help and the minimap open side by side, never one over the other. */
+.strata-canvas__minimap ~ .strata-canvas__help { right: calc(16px + 202px + 8px); }
+@container strata-canvas (max-width: 860px) {
+  .strata-canvas__minimap { top: calc(64px + var(--strata-canvas-inset-top, 0px)); bottom: auto; }
+  .strata-canvas__find { top: calc(112px + var(--strata-canvas-inset-top, 0px)); }
+}

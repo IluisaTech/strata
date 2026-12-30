@@ -1,0 +1,10 @@
+name: Request
+description: A component, a prop or a documentation improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes: {label: What you are building}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: What is missing}
+    validations: {required: true}

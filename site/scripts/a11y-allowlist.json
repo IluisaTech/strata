@@ -1,0 +1,89 @@
+{
+  "about": "Minor and moderate axe findings the site keeps, by rule, with why; each is listed by draw (width, theme), route and element (\"draw route :: where tag[role] \\\"text\\\"\"). A finding not listed fails verify:a11y, even of a listed rule on a listed page. Rewrite with `node scripts/verify-a11y.mjs --write-allowlist` and read the diff. `desktopOnly` is separate and narrow: serious findings kept at 320 px only (rule target-size only, each element listed by its 320 draw); the gate refuses any other rule or width there, and --write-allowlist keeps it as written.",
+  "rules": {
+    "landmark-unique": {
+      "impact": "moderate",
+      "why": "One page shows several examples of the same component, each a full instance with the name a product would give it (a scroll region named after its table, a stepper nav, a page shell's region). Repeats across examples are the demo, not the product; inside one product page the names are unique.",
+      "where": [
+        "1280 dark #/breadcrumbs :: Try it nav \"Breadcrumb\"",
+        "1280 dark #/data-table :: Try it div[region] \"Services\"",
+        "1280 dark #/page-shell :: page main \"PageShellOne routed screen inside your a\"",
+        "1280 dark #/page-shell :: Try it section \"Users page\"",
+        "1280 dark #/readout-split :: Try it div[region] \"Nodes\"",
+        "1280 dark #/section-band :: Try it aside \"Organization sections\"",
+        "1280 dark #/section-band :: Try it nav \"Organization sections\"",
+        "1280 dark #/stepper :: Try it nav \"New environment\"",
+        "1280 dark #/taste :: page div[region] \"Data table\"",
+        "1280 light #/breadcrumbs :: Try it nav \"Breadcrumb\"",
+        "1280 light #/data-table :: Try it div[region] \"Services\"",
+        "1280 light #/page-shell :: page main \"PageShellOne routed screen inside your a\"",
+        "1280 light #/page-shell :: Try it section \"Users page\"",
+        "1280 light #/readout-split :: Try it div[region] \"Nodes\"",
+        "1280 light #/section-band :: Try it aside \"Organization sections\"",
+        "1280 light #/section-band :: Try it nav \"Organization sections\"",
+        "1280 light #/stepper :: Try it nav \"New environment\"",
+        "1280 light #/taste :: page div[region] \"Data table\"",
+        "320 dark #/breadcrumbs :: Try it nav \"Breadcrumb\"",
+        "320 dark #/data-table :: Try it div[region] \"Services\"",
+        "320 dark #/page-shell :: page main \"PageShellOne routed screen inside your a\"",
+        "320 dark #/page-shell :: Try it section \"Users page\"",
+        "320 dark #/readout-split :: Try it div[region] \"Nodes\"",
+        "320 dark #/stepper :: Try it nav \"New environment\"",
+        "320 dark #/taste :: page div[region] \"Data table\"",
+        "320 light #/breadcrumbs :: Try it nav \"Breadcrumb\"",
+        "320 light #/data-table :: Try it div[region] \"Services\"",
+        "320 light #/page-shell :: page main \"PageShellOne routed screen inside your a\"",
+        "320 light #/page-shell :: Try it section \"Users page\"",
+        "320 light #/readout-split :: Try it div[region] \"Nodes\"",
+        "320 light #/stepper :: Try it nav \"New environment\"",
+        "320 light #/taste :: page div[region] \"Data table\""
+      ]
+    },
+    "region": {
+      "impact": "moderate",
+      "why": "Open menus render in a layer portalled to the end of the body, outside the page's landmarks, so they stack over everything and are not clipped. A menu is reached from its trigger and is modal to keyboard focus while open; it is not page content to be found by landmark.",
+      "where": [
+        "dark #/menu context 1 :: popover layer div \"OpenCopy pathDelete\"",
+        "dark #/menu open 1 :: popover layer div \"Deploy to stagingDeploy to productionNee\"",
+        "dark #/menu open 2 :: popover layer div \"Deploy to stagingDeploy to prodNeeds an \"",
+        "dark #/menu open 3 :: popover layer button[menuitem] \"Delete\"",
+        "dark #/menu open 3 :: popover layer button[menuitem] \"Rename\"",
+        "dark #/menu open 3 :: popover layer span \"Duplicate\"",
+        "dark #/menu-button open 1 :: popover layer div \"Every 30 secondsEvery 5 minutesOff\"",
+        "dark #/menu-button open 2 :: popover layer button[menuitem] \"Transfer…Only an owner can transfer it\"",
+        "dark #/menu-button open 2 :: popover layer span \"Delete…\"",
+        "dark #/menu-button open 2 :: popover layer span \"Rename\"",
+        "light #/menu context 1 :: popover layer div \"OpenCopy pathDelete\"",
+        "light #/menu open 1 :: popover layer div \"Deploy to stagingDeploy to productionNee\"",
+        "light #/menu open 2 :: popover layer div \"Deploy to stagingDeploy to prodNeeds an \"",
+        "light #/menu open 3 :: popover layer button[menuitem] \"Delete\"",
+        "light #/menu open 3 :: popover layer button[menuitem] \"Rename\"",
+        "light #/menu open 3 :: popover layer span \"Duplicate\"",
+        "light #/menu-button open 1 :: popover layer div \"Every 30 secondsEvery 5 minutesOff\"",
+        "light #/menu-button open 2 :: popover layer button[menuitem] \"Transfer…Only an owner can transfer it\"",
+        "light #/menu-button open 2 :: popover layer span \"Delete…\"",
+        "light #/menu-button open 2 :: popover layer span \"Rename\""
+      ]
+    }
+  },
+  "desktopOnly": {
+    "target-size": {
+      "impact": "serious",
+      "why": "Desktop (1280 px) is the supported width for now; at 320 px the date year segment is known to be under 24 px, and on the county map the in-map buttons of neighbouring states (Minnesota, Wisconsin) sit closer than 24 px apart at the starting zoom. Only these elements, only at 320; remove each entry when its target grows, and the whole list when phone widths are in scope.",
+      "where": [
+        "320 dark #/date-input :: example \"examples/date-input/01-in-a-field.tsx\" div[spinbutton] \"year,\"",
+        "320 dark #/date-range-input :: example \"examples/date-range-input/01-a-past-period.tsx\" div[spinbutton] \"year,\"",
+        "320 dark #/date-range-input :: example \"examples/date-range-input/02-open-ended.tsx\" div[spinbutton] \"year,\"",
+        "320 dark #/date-range-input :: example \"examples/date-range-input/03-end-before-start.tsx\" div[spinbutton] \"year,\"",
+        "320 dark #/geo-map :: example \"examples/geo-map/09-values-by-county-over-a-year.tsx\" button \"Minnesota\"",
+        "320 dark #/geo-map :: example \"examples/geo-map/09-values-by-county-over-a-year.tsx\" button \"Wisconsin\"",
+        "320 light #/date-input :: example \"examples/date-input/01-in-a-field.tsx\" div[spinbutton] \"year,\"",
+        "320 light #/date-range-input :: example \"examples/date-range-input/01-a-past-period.tsx\" div[spinbutton] \"year,\"",
+        "320 light #/date-range-input :: example \"examples/date-range-input/02-open-ended.tsx\" div[spinbutton] \"year,\"",
+        "320 light #/date-range-input :: example \"examples/date-range-input/03-end-before-start.tsx\" div[spinbutton] \"year,\"",
+        "320 light #/geo-map :: example \"examples/geo-map/09-values-by-county-over-a-year.tsx\" button \"Minnesota\"",
+        "320 light #/geo-map :: example \"examples/geo-map/09-values-by-county-over-a-year.tsx\" button \"Wisconsin\""
+      ]
+    }
+  }
+}

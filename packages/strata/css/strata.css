@@ -1,0 +1,1062 @@
+/* @iluisa/strata/css — the Strata stylesheet.
+ *
+ * Import it once, before `@tailwind base`, and use the preset
+ * (`@iluisa/strata/tailwind`) so the utilities name the same roles:
+ *
+ *   @import '@iluisa/strata/css';
+ *   @tailwind base; @tailwind components; @tailwind utilities;
+ *
+ * Four layers, in this order (the order is part of the cascade):
+ *   1. the token layer (generated; light `:root`, `.dark`);
+ *   2. the role aliases and the layout variables (`--canvas`, `--gutter`,
+ *      `--header-height`, `--rail-w`, `--table-max-h`);
+ *   3. the kit's recipes in `@layer components` (page layout, tables, the
+ *      sheet, the toast stack, tab rows, menus, segments, section navigation);
+ *   4. focus, links, the `.text-meta` step, reduced motion, chart marks and the
+ *      DotFacts separator.
+ * An app's shell (its app bar, rail, mobile nav) is not here; keep yours in a
+ * stylesheet imported after this file. */
+/* Overlay scale (shared with kit Modal, Sheet, Popover and Flyout):
+   Canonical ladder: `layers` in @iluisa/strata/kit.
+   page/chrome 0–40; modal 50; rail tooltip 80; skip link 90;
+   command palette 100; popover/context menu/sheet 110 (flyout bridge 109); toast 120.
+   Table sticky cells (1–5) are local. The opt-in feedback capture island is
+   an isolated inspection surface, not product navigation. */
+/* ---------------------------------------------------------------------------
+ * The token layer.
+ *
+ * One place a colour, a radius, a shadow, a spacing step or a type step is
+ * defined. Components name a *role* (`--fg-muted`, `--bg-surface`) and never a
+ * palette step, so a theme change is a value change here and nothing else.
+ *
+ * Both themes carry the same token names; only the values differ. Nothing
+ * below is allowed to exist only inside `.dark`.
+ *
+ * The light canvas sits close to white so the third text tone has room:
+ * `--fg-faint` is AA on **every** light surface the kit draws, 4.84:1 on the
+ * canvas, 5.23:1 on a panel and 4.53:1 at its worst, on the darkest tint
+ * (`--tone-danger-bg`). `--fg-muted`'s worst is 5.35:1.
+ *
+ * A foreground token has to pass on every background token it can legally
+ * sit on, tints included, not only on the canvas and the panel: `text-ink-faint`
+ * inside a `bg-neutral-bg` chip is one of the commonest pairings in the kit.
+ * ------------------------------------------------------------------------- */
+/* @tokens:begin — generated from tokens/*.tokens.json by scripts/build-tokens.mjs; edit the JSON, not this block. */
+:root {
+  /* Surfaces — rules, not boxes. The page is paper (`--bg-canvas`) and
+     content sits directly on it; the frame around the paper — rail, app bar,
+     section nav — is one step darker (`--bg-frame`). A surface
+     (`--bg-surface`) is for an input or something that floats; `--bg-sunken`
+     is a table's header band, a row hover, inline code. A list is not a white
+     box on a grey canvas, so a page is not a set of floating rectangles. The
+     neutrals are a faint cool, toward a charcoal, so an app and its public
+     site read as one product. */
+  --bg-frame: #f0f0f2;
+  --bg-canvas: #fafafb;
+  --bg-surface: #ffffff;
+  --bg-raised: #ffffff;
+  --bg-sunken: #f2f2f4;
+  --fill-strong: #c9c9d0;
+  --fill-open: #efeff2;
+
+  /* Edges */
+  --border-subtle: #dedee3;
+  --border-strong: #dedee3;
+  --border-hover: #c9c9d0;
+  --border-control: #dedee3;
+
+  /* The faces. Words take the reader's own system face first, as a public
+     site does: San Francisco on Apple, then the self-hosted Inter where there
+     is no system UI face of that quality, then Segoe UI and Roboto. Code is
+     JetBrains Mono. */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Motion: four durations and four curves. Enter decelerates, exit
+     accelerates and is one step shorter, move is the curve for a thing
+     changing place, emphasis is the restrained curve for an action with
+     gravity (no overshoot). `--ease`, `--dur-1` and `--dur-2` are the 0.2
+     names, kept with their values: `--ease` is `--ease-enter`, `--dur-1` is
+     `--duration-quick`, `--dur-2` is `--duration-standard`. */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --duration-instant: 80ms;
+  --duration-quick: 120ms;
+  --duration-standard: 200ms;
+  --duration-deliberate: 320ms;
+  --ease-enter: cubic-bezier(.2, .8, .2, 1);
+  --ease-exit: cubic-bezier(.4, 0, 1, 1);
+  --ease-move: cubic-bezier(.2, 0, 0, 1);
+  --ease-emphasis: cubic-bezier(.05, .7, .1, 1);
+
+  /* Foregrounds — three ranks, all AA on canvas and on a surface */
+  --fg: #1c1d21;
+  --fg-muted: #5a5c65;
+  --fg-faint: #666871;
+
+  /* The accent: focus rings, the selected row, a selected segment. **Neutral,
+     not a hue**: near-black ink in light, silver in dark. Green is a state
+     (`--tone-success-*`) and nothing else. Because the accent is ink, a link
+     takes its own faint hue, `--link`, with an underline at rest that goes to
+     full colour on hover and focus. It is **not** the primary button — see
+     `--action`: the accent is a step lighter than the action fill in light
+     and a step darker in dark, so a selected row never reads as a pressed
+     button. */
+  --accent: #26272d;
+  --accent-fg: #ffffff;
+  --accent-weak: #ececf0;
+  --link: #6163a2;
+
+  /* The primary action. One fill, everywhere, in both themes; no other colour
+     is ever "primary". */
+  --action: #1c1d21;
+  --action-fg: #ffffff;
+
+  /* Six tones, chosen by meaning. `fg` is text, `bg` is a tint that `fg`
+     passes AA on, `border` is the hairline of a tinted block. Tone is never
+     used for an action. */
+  --tone-success-fg: #1c6b4b;
+  --tone-success-bg: #e8f4ed;
+  --tone-success-border: #dedee3;
+  --tone-warning-fg: #8a5a12;
+  --tone-warning-bg: #fbf1e0;
+  --tone-warning-border: #dedee3;
+  --tone-danger-fg: #a3342b;
+  --tone-danger-bg: #fcebe9;
+  --tone-danger-border: #f0cbc6;
+  --tone-info-fg: #2a5d92;
+  --tone-info-bg: #e9f1fa;
+  --tone-info-border: #dedee3;
+  --tone-violet-fg: #6447b8;
+  --tone-violet-bg: #f0ebfa;
+  --tone-violet-border: #dedee3;
+  --tone-neutral-fg: #5a5c65;
+  --tone-neutral-bg: #efeff2;
+  --tone-neutral-border: #dedee3;
+
+  /* The terminal surface: a block that is dark in **both** themes, because a
+     terminal is a terminal. Log output, a code block, a command to copy. A
+     surface that does not follow the theme needs foregrounds that do not
+     either. Ratios against `--bg-console`: 13.9 / 7.6 / 5.0. These tokens
+     have no dark value on purpose. */
+  --bg-console: #18191c;
+  --fg-console: #e6e7ea;
+  --fg-console-dim: #a8a9b0;
+  --fg-console-faint: #86888f;
+
+  /* Radii — one rule per component kind: 3 px a tag, chip, checkbox, kbd or
+     inline code; 6 px a control, a row or a code block; 8 px a card, a plane,
+     a popover, a dialog, a toast. A table, a section and the page itself have
+     none; `rounded-full` is a labelled button (and a filled glyph button), a
+     dot, an avatar, a count, a switch or a slider thumb — never a tab or a
+     card. */
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  /* Three elevations, and only something that floats gets one. Level 1
+     `float`: a surface opened from a control and anchored to it (menu,
+     submenu, context menu, popover, listbox, tooltip, flyout). Level 2
+     `notice`: a surface that arrives on its own (a toast). Level 3 `raised`:
+     a modal container over a scrim (dialog, drawer, sheet, the command
+     palette). The page and everything in it stay flat. */
+  --shadow-float: 0 1px 2px 0 #1c1d210d, 0 4px 12px -4px #1c1d2114;
+  --shadow-notice: 0 2px 6px -2px #1c1d210f, 0 8px 20px -6px #1c1d211c;
+  --shadow-raised: 0 12px 32px -8px #1c1d2124, 0 2px 8px -2px #1c1d2114;
+
+  /* What sits between the page and a modal container, and the halo of a
+     focused field. One scrim for every backdrop (Modal, SidePanel, the
+     command palette, the phone rail), so a dialog dims the page the same way
+     everywhere. The halo is the accent, thinned, around a text control whose
+     border has turned the accent. */
+  --scrim: #1c1d2199;
+  --focus-halo: #26272d33;
+
+  /* Layout steps (4px scale). Sections breathe, rows do not. */
+  --space-section: 2rem;
+  --space-block: .75rem;
+  --space-inline: .5rem;
+  --row-h: 2.25rem;
+
+  /* One nav width for every navigation band that is not the rail. */
+  --nav-width: 13rem;
+
+  /* The chart palette. Eight categorical slots, in a fixed order that is the
+     colour-vision-safety mechanism, not decoration: every adjacent pair
+     clears OKLab ΔE ≥ 8 under simulated protanopia and deuteranopia (Machado
+     2009, severity 1.0) and ≥ 15 under normal vision, the first three clear
+     it for every pair, and each slot is ≥ 3:1 against every surface a chart
+     is drawn on (WCAG 1.4.11). Measured by the kit's palette test. A series
+     is never coloured outside this list: a single series is the accent, a
+     reference (a limit, a request) is `--chart-reference`, and a ninth series
+     is not a new hue. */
+  --chart-1: #2a6fc9;
+  --chart-2: #c4531f;
+  --chart-3: #0f8a66;
+  --chart-4: #6a4fc4;
+  --chart-5: #c2477f;
+  --chart-6: #9a6b00;
+  --chart-7: #007a9e;
+  --chart-8: #4f7d12;
+  --chart-reference: #666871;
+
+  /* Plot heights: a chart's aspect is a token, not a number per screen. */
+  --chart-h-sm: 7.5rem;
+  --chart-h-md: 11rem;
+  --chart-h-lg: 15rem;
+}
+
+.dark {
+  --bg-frame: #111113;
+  --bg-canvas: #18181b;
+  --bg-surface: #1f1f23;
+  --bg-raised: #26262b;
+  --bg-sunken: #202024;
+  --fill-strong: #4b4b54;
+  --fill-open: #2b2b32;
+
+  --border-subtle: #3d3d45;
+  --border-strong: #3d3d45;
+  --border-hover: #4b4b54;
+  --border-control: #3d3d45;
+
+  --fg: #ececf0;
+  --fg-muted: #a6a7b0;
+  --fg-faint: #92939d;
+
+  --accent: #dedee3;
+  --accent-fg: #141416;
+  --accent-weak: #2b2b32;
+  --link: #8b8ec2;
+
+  --action: #f4f4f6;
+  --action-fg: #18181b;
+
+  --tone-success-fg: #79c89f;
+  --tone-success-bg: #16301f;
+  --tone-success-border: #3d3d45;
+  --tone-warning-fg: #e0b169;
+  --tone-warning-bg: #2f2718;
+  --tone-warning-border: #3d3d45;
+  --tone-danger-fg: #e8938b;
+  --tone-danger-bg: #331e1c;
+  --tone-danger-border: #5b3630;
+  --tone-info-fg: #8fb8e3;
+  --tone-info-bg: #1a2635;
+  --tone-info-border: #3d3d45;
+  --tone-violet-fg: #b9a6ee;
+  --tone-violet-bg: #251f36;
+  --tone-violet-border: #3d3d45;
+  --tone-neutral-fg: #a6a7b0;
+  --tone-neutral-bg: #26262b;
+  --tone-neutral-border: #3d3d45;
+
+  --shadow-float: 0 1px 2px 0 #00000040, 0 4px 12px -4px #00000059;
+  --shadow-notice: 0 2px 6px -2px #0000004d, 0 8px 20px -6px #00000066;
+  --shadow-raised: 0 12px 32px -8px #00000070, 0 2px 8px -2px #00000050;
+
+  --scrim: #000000b8;
+  --focus-halo: #dedee340;
+
+  --chart-1: #5b95e6;
+  --chart-2: #e0703a;
+  --chart-3: #2aa57e;
+  --chart-4: #9580ea;
+  --chart-5: #d9609a;
+  --chart-6: #b58900;
+  --chart-7: #2fa3c2;
+  --chart-8: #6fa53a;
+  --chart-reference: #92939d;
+}
+/* @tokens:end */
+
+/* A continuous curve stays close to the edge for longer than a circular arc.
+   Give it a longer span than the circular fallback for a similar visual weight. */
+@supports (corner-shape: squircle) {
+  :root { --s-corner-span: 2.5; }
+}
+
+/* Surface roles are shared by every app. The short role names are aliases of
+   the token layer above, so the two cannot drift apart.
+
+   **No per-app accent colours.** Colour means state (the six tones,
+   `--tone-*`) and selection (the accent), and nothing else; hues appear only
+   in charts (`--chart-*`). `--app-accent` is an alias of the accent, so a
+   rule that names it never changes colour per app. */
+:root {
+  --canvas: var(--bg-canvas);
+  --panel: var(--bg-surface);
+  --navigation: var(--bg-frame);
+  --shell: var(--bg-frame);
+  --edge: var(--border-subtle);
+  --edge-strong: var(--border-strong);
+  --ink: var(--fg);
+  --muted: var(--fg-muted);
+  --app-accent: var(--accent);
+  --table-bg: var(--bg-canvas);
+  /* The most a table that is not the page's main table grows before its
+     rows scroll inside the frame. 30rem is the header plus about twelve
+     36 px rows, the last one cut so the cut itself says "more"; 60vh keeps a
+     short window's page around it in view. A table that starts on the first
+     screen also stops at the fold (`--table-room`). */
+  --table-max-h: min(30rem, 60vh);
+  --header-height: 2.75rem;
+  --page-gutter: 1rem;
+  /* The inset of a table's first and last cell, and of a row list's rows. */
+  --cell-edge: .75rem;
+  --rail-w: 3.5rem;
+  --rail-w-expanded: 14.5rem;
+  /* **One gutter.** A pane insets its content by `--gutter`, and a table
+     fills what is left, lines and text alike, so the first column's text,
+     the page title, every rule and the last column share two edges. A context that is not a pane (a column of a detail
+     grid, a panel, a dialog) sets it to 0. */
+  --gutter: var(--page-gutter);
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: var(--bg-canvas);
+  --panel: var(--bg-surface);
+  --navigation: var(--bg-frame);
+  --shell: var(--bg-frame);
+  --edge: var(--border-subtle);
+  --edge-strong: var(--border-strong);
+  --ink: var(--fg);
+  --muted: var(--fg-muted);
+  --app-accent: var(--accent);
+  color-scheme: dark;
+}
+
+@layer components {
+  .page-canvas { background: var(--canvas); }
+  /* Left-aligned to the gutter, never centred, so a capped column starts at
+     the same x as its neighbours. */
+  .page-content { width: 100%; max-width: none; margin-inline: 0; padding: var(--page-gutter) var(--gutter); }
+  .pane-gutter { padding-inline: var(--gutter); }
+  /* A listing or a detail page fills the surface. The cap is for prose. */
+  .page-content-wide { max-width: none; margin-inline: 0; }
+
+  /* …and when a page *is* prose, it caps **and left-aligns**: a reading
+     column may cap, and then it is left-aligned to the nav, never centred in
+     a sea of margin. Equal blank margins on both sides make a 768 px form on
+     a 1920 px screen read as a mis-render rather than as a decision. */
+  .page-content-read { max-width: 48rem; margin-inline: 0; }
+  /* A message that is the whole page: centred both ways. */
+  .state-page { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: max(20rem, calc(100dvh - 12rem)); text-align: center; }
+  .page-content-list { max-width: 72rem; margin-inline: auto; }
+
+  /* The tabs of one object share one container: left-aligned, filling the
+   * surface, so switching tab never looks like switching app. A code view
+   * keeps its own full-bleed shape because an editor is not a document. */
+  .repo-tab-content { width: 100%; padding: var(--page-gutter) var(--gutter); }
+
+  /* Two columns on a wide detail page.
+   *
+   * `KeyValues` caps at a reading column on purpose: a label and its value
+   * have to stay a pair. Two columns from 1440 px up, one below, so a detail
+   * page made of reading columns fills a wide window. `align-items: start`
+   * keeps a section as tall as its content, so a three-row group beside a
+   * twelve-row group does not grow to match it. A section that is itself wide
+   * (a table, an editor, a danger zone) opts out with `detail-grid-full` and
+   * spans both columns. */
+  .detail-grid { display: grid; gap: var(--space-section) 3rem; align-items: start; }
+  .detail-grid > * { min-width: 0; }
+  @media (min-width: 1440px) {
+    .detail-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .detail-grid > .detail-grid-full { grid-column: 1 / -1; }
+    /* A table in one of two columns spans its column, not the pane. */
+    .detail-grid > :not(.detail-grid-full) { --gutter: 0px; }
+  }
+  /* A table on a white surface draws its scroll covers in white. */
+  .bg-panel, .bg-raised { --table-bg: var(--bg-surface); }
+  .bg-raised { --table-bg: var(--bg-raised); }
+  /* Not a pane: no full bleed inside a dialog, a panel, a popover or a flyout. */
+  [role="dialog"], [data-side-panel], [data-flyout] { --gutter: 0px; }
+
+  /* A form section's legend is a full-width float, not the native legend a
+     browser draws inside the fieldset's top border. So the rule between two
+     `FormSection`s sits above the second legend, and every section spaces its
+     legend the same: 16 px to the first field, 2 px to a description. */
+  fieldset[data-form-section] > legend { float: left; width: 100%; margin-bottom: 1rem; }
+  fieldset[data-form-section] > legend:has(+ p:not([hidden])) { margin-bottom: .125rem; }
+  fieldset[data-form-section] > :not(legend) { clear: both; }
+
+  /* A scrolling strip that must not draw a scrollbar. One utility, rather
+     than the same two vendor lines copied into every row that scrolls.
+
+     Headless Chromium draws *overlay* scrollbars while macOS with "Always"
+     draws classic ones that take layout space, so check this on a real
+     browser. A bar inside a 56 px app header is not a control anybody will
+     use — it is unreachable from the keyboard, it is one row of pixels tall,
+     and it hides the fact that there are tabs past the end. The row may
+     still scroll; it may not advertise it this way. */
+  .scrollbar-none { scrollbar-width: none; -ms-overflow-style: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+  /* The hairline under a tab row. An inset shadow, not a `border-b`: a
+     border is a box, and the selected tab's 2 px indicator overlapping it
+     would put one pixel of *scrollable* overflow inside a row that
+     `overflow-x: auto` makes a scroll container in both axes. The shadow
+     paints the same line without occupying a box, so the row's scrollHeight
+     equals its clientHeight and the indicator lands on the rule. */
+  .tab-row-rule { box-shadow: inset 0 -1px 0 0 var(--edge); }
+  /* The phone sheet: one fit-to-content detent capped 48 px under the top
+     safe area (dvh, so an iOS toolbar never pushes the last row off), the
+     home indicator and a landscape notch kept clear, a slide up on the
+     standard duration and the enter curve.
+     A released drag that does not dismiss settles back on the same curve.
+     The global reduce rule removes both. */
+  .sheet {
+    max-height: calc(100dvh - env(safe-area-inset-top) - 48px);
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    animation: sheet-in var(--duration-standard) var(--ease-enter) backwards; /* not `both`: a held end state would override the drag transform */
+  }
+  .sheet-settle { transition: transform var(--duration-standard) var(--ease-move); }
+  @keyframes sheet-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  /* The exit — down from wherever it is (a drag that let go mid-way slides on
+     from there) and the scrim out, one step faster than the entry on the exit
+     curve, like the toast. `Sheet` unmounts after `SHEET_EXIT_MS`; the reduce
+     rule makes both instant. */
+  .sheet-out { transition: transform var(--duration-quick) var(--ease-exit); }
+  .sheet-scrim-out { transition: opacity var(--duration-quick) var(--ease-exit); }
+
+  /* The toast stack is in `src/kit/Toast.css`: its six placements and the stacked layout. */
+
+  /* The page heading takes focus on a route change; it is a place, not a
+     control, so it draws no ring. */
+  h1[tabindex="-1"]:focus { outline: none; }
+  /* The shell's fallback h1 (PageShell `fallbackTitle`) stands in only while
+     the page has no heading of its own. The script removes it a beat after the
+     page's heading renders; this removes it in the same frame, so there is
+     never a moment with two h1s of the same name. */
+  [data-page-shell]:has(h1:not([data-fallback-title])) > h1[data-fallback-title] { display: none; }
+
+  /* A table wider than its frame: an edge shadow on whichever side has more
+     to scroll to. Background-attachment does the work, so it needs no script
+     and follows the scroll position exactly. */
+  /* The covers take the colour of the surface the table sits on
+     (`--table-bg`), so a table on a white pane is not drawn on a tinted band. */
+  /* An unwrapped command line (a git remote) fades its cut side; the block's padding stays outside the scroller. */
+  .command-scroll[data-overflow="end"] { mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent); }
+  .command-scroll[data-overflow="start"] { mask-image: linear-gradient(to left, #000 calc(100% - 2rem), transparent); }
+  .command-scroll[data-overflow="both"] { mask-image: linear-gradient(to right, transparent, #000 2rem, #000 calc(100% - 2rem), transparent); }
+  /* A tab row wider than its frame: the side with more
+     tabs past it fades out over 1.5rem, so a clipped label reads as "this
+     scrolls" (the Tabs component sets `data-overflow`). */
+  .tab-scroller[data-overflow="end"] { mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); }
+  .tab-scroller[data-overflow="start"] { mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent); }
+  .tab-scroller[data-overflow="both"] { mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); }
+  /* A table wider than its frame fades its cut side (DataTable sets
+     `data-overflow` from its scroll position). A mask fades the content
+     itself, so a row fill cannot hide it and it reads in both themes. */
+  /* On a sunken Well a meter's track takes the edge colour, one step off the
+     surface, so it does not vanish. */
+  [data-well] [role="meter"].bg-sunken { background-color: var(--edge); }
+  /* In dark a Well is a step *up* (the raised plane), which separates from
+     the card; dark --bg-sunken is too close to the card to read. */
+  .dark [data-well].bg-sunken { background-color: var(--bg-raised); }
+  /* In dark a floating layer takes the strong edge, so a menu's edge reads
+     against the page. */
+  .dark [data-popover-layer] { border-color: var(--border-strong); }
+  /* In dark the log body's console plane is about the page's own colour: an inset edge keeps it a pane. */
+  .dark [data-log-body] { box-shadow: inset 0 0 0 1px var(--border-strong); }
+  /* A command's console pane, the same: in dark it is about a panel's colour, so it keeps an edge. */
+  .dark [data-command-console] { box-shadow: inset 0 0 0 1px var(--border-strong); }
+/* A StatusTag as a KeyValue's value is the value: it takes the value's type, not the tag's smaller size. */
+[data-key-value-value] > [data-state]:not([data-inline-tag]) { font-size: inherit; line-height: inherit; }
+  /* In menus a row's keyboard focus fill is a 10% ink wash, visible in light and dark alike. */
+  [data-popover-layer] [role^="menuitem"]:not(.text-danger):focus-visible { background-color: color-mix(in srgb, var(--fg) 10%, transparent); }
+  /* The wash is the only mark (the row sets `focus:outline-none`). Forced colours drop fills, so there the
+     row draws an outline inside its own box, never past the panel's edge. */
+  @media (forced-colors: active) {
+    [data-popover-layer] [role^="menuitem"]:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+  }
+  /* In dark a type tag ("Guest") inside a menu row takes a visible fill of its own; other neutral chips in a popover do not. */
+  .dark [data-popover-layer] [role^="menuitem"] .bg-neutral-bg { background-color: color-mix(in srgb, var(--fg) 12%, transparent); }
+  /* The selected segment takes the action fill in both themes: near-black in
+     light, the light fill in dark, like the primary button. There is no
+     dark override: a mid-grey reads as unselected. */
+  /* In dark an open trigger takes a 12 % ink fill, so an open ⋯ or Filters
+     does not look at rest; it stays under the selected segment's fill.
+     (0,3,0) beats the `aria-expanded:bg-neutral-bg` utility (0,2,0). */
+  .dark [data-open-fill][aria-expanded="true"] { background-color: var(--fill-open); }
+  /* In dark, a placeholder bar's `bg-neutral-bg` (#26262b) on the canvas
+     (#18181b) is ~1.1:1, so a loading table would show its header and
+     nothing under it. Dark takes the same 12 % ink fill as the open trigger. */
+  .dark [data-skeleton-bar] { background-color: var(--fill-open); }
+  /* The fade is a cell's padding wide (.75rem), not 2rem, so it never dims
+     the last digit of a column that fits; the edge shadow below still says
+     "more". */
+  /* The fade covers the *cut column's visible part* (measured by
+     `useScrollEdges` into --fade-start / --fade-end, clamped to
+     .75rem–2.5rem), so a partly shown column fades out instead of being
+     hard-cut, and the column that fits is never dimmed. Unmeasured, it falls
+     back to .75rem. */
+  .table-scroll[data-overflow="end"] { mask-image: linear-gradient(to right, #000 calc(100% - var(--fade-end, .75rem)), transparent); }
+  .table-scroll[data-overflow="start"] { mask-image: linear-gradient(to left, #000 calc(100% - var(--fade-start, .75rem)), transparent); }
+  .table-scroll[data-overflow="both"] { mask-image: linear-gradient(to right, transparent, #000 var(--fade-start, .75rem), #000 calc(100% - var(--fade-end, .75rem)), transparent); }
+  /* With a sticky name column the start side does not fade — the column
+     sits there, and its hairline and shadow are that side's cue. */
+  .table-scroll[data-sticky-first][data-overflow="start"] { mask-image: none; }
+  .table-scroll[data-sticky-first][data-overflow="both"] { mask-image: linear-gradient(to right, #000 calc(100% - var(--fade-end, .75rem)), transparent); }
+  /* An attention title's hanging indent (`-indent-3`) is the paragraph's
+     own first line only, so an inline-block child (a kind chip, a TypeTag)
+     does not indent its own first line and slide its fill off its word. */
+  [data-attention-row-title] * { text-indent: 0; }
+  /* Straight after an attention band, the band's rule is a headless table's
+     top edge, so the first row draws none (one hairline, not two). (0,4,1)
+     beats the utility `[&>tr:first-child]:border-t` (0,2,1). */
+  [data-attention-list] + [data-table-frame] { margin-top: .75rem; }
+
+  /* A scrolling table's tab stop. Its frame clips (`overflow: hidden`), so the ring is drawn by the frame,
+     inside its own edge, above the rows and the edge fade; the scroller itself draws none. */
+  .table-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  @supports selector(:has(*)) {
+    .table-scroll:focus-visible { outline: none; }
+    .dt:has(> .table-scroll:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+  }
+  .table-scroll {
+    background:
+      linear-gradient(to right, var(--table-bg) 30%, transparent) left / 2rem 100% no-repeat local,
+      linear-gradient(to left, var(--table-bg) 30%, transparent) right / 2rem 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, #0000001f, transparent) left / .75rem 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, #0000001f, transparent) right / .75rem 100% no-repeat scroll;
+    background-color: transparent;
+  }
+  /*
+   * **Every table is a box**. A full hairline border with the squircle surface
+   * corner (the shared rule at `.s-corner-surface`) on the panel surface; the
+   * box's left and right edges are the content column's edges; the header and
+   * row lines run from one side of the box to the other; cells are padded inside
+   * it, the first as the last. Lists that act as tables (`[data-row-box]`:
+   * AttentionList, List) and grouped panels (SettingRows, a bordered Surface)
+   * take the same frame. One frame only: a card around a table drops its own.
+   */
+  .dt, [data-row-box], [data-section-boxed] { border: 1px solid var(--border-subtle); }
+  .dt, [data-row-box] { background-color: var(--bg-surface); }
+  /* The scroller's edge covers and the sticky cells paint in the box's own surface; any other colour shows as a fade inside the border. */
+  .dt { --table-bg: var(--bg-surface); }
+  .dt { margin-inline: 0; width: 100%; min-width: 0; overflow: hidden; }
+  .dt :is(th, td) { padding-inline: 1rem; }
+  .dt :is(th, td):first-child { padding-inline-start: var(--cell-edge); }
+  .dt :is(th, td):last-child { padding-inline-end: var(--cell-edge); }
+  /* A row with a button in it keeps the same room above and below as a row of text. */
+  .dt tbody td { padding-block: .375rem; }
+  .dt tbody[data-headless] td { padding-block: .5rem; }
+  .dt > :is([data-stale-note], p) { padding-inline: var(--cell-edge); padding-top: .5rem; }
+  .dt > .table-scroll > table > tbody:last-child > tr:last-child { border-bottom-width: 0; }
+  [data-row-box] { overflow: hidden; }
+  [data-row-box] > li { padding-inline: var(--cell-edge); }
+  .strata-setting-rows > .strata-setting-row { padding-inline: 1rem; }
+  @supports selector(:has(*)) {
+    [data-section-boxed]:has(.dt, [data-row-box]) { border: 0; border-radius: 0; background: none; padding-inline: 0; }
+  }
+  .readout-split[data-readout-split="open"] .dt { margin-inline: var(--gutter); width: auto; }
+  /* A wide table scrolls visibly inside its own frame. The native bar is
+     hidden (an overlay on macOS, so it shows only mid-scroll) and
+     `TableScrollRail` draws a thin, always-shown rail under the table while
+     it overflows — inset to the cells' text edge, a faint track and an ink
+     thumb that reads in both themes. */
+  .table-scroll { scrollbar-width: none; }
+  .table-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  /* A frame that also scrolls down (a `max-h-*` sample or result,
+     `data-scroll-y` from `useScrollEdges`) keeps a thin, always-shown
+     vertical bar — the rail is horizontal only, and a cut row alone is not a
+     cue. The horizontal bar stays hidden (the rail draws it). */
+  .table-scroll[data-scroll-y] { scrollbar-width: auto; }
+  .table-scroll[data-scroll-y]::-webkit-scrollbar { display: block; width: .375rem; height: 0; }
+  .table-scroll[data-scroll-y]::-webkit-scrollbar-track { background-color: color-mix(in srgb, var(--fg) 7%, transparent); border-radius: 9999px; }
+  .table-scroll[data-scroll-y]::-webkit-scrollbar-thumb { background-color: color-mix(in srgb, var(--fg) 30%, transparent); border-radius: 9999px; }
+  /* With a vertical bar the right-edge fade ends at the bar's gutter and the
+     gutter itself stays opaque, so the fade never erases the bar. */
+  .table-scroll[data-scroll-y][data-overflow="end"],
+  .table-scroll[data-scroll-y][data-sticky-first][data-overflow="both"] { mask-image: linear-gradient(to right, #000 calc(100% - .375rem - var(--fade-end, .75rem)), transparent calc(100% - .375rem), #000 calc(100% - .375rem)); }
+  .table-scroll[data-scroll-y][data-overflow="both"]:not([data-sticky-first]) { mask-image: linear-gradient(to right, transparent, #000 var(--fade-start, .75rem), #000 calc(100% - .375rem - var(--fade-end, .75rem)), transparent calc(100% - .375rem), #000 calc(100% - .375rem)); }
+  @supports not selector(::-webkit-scrollbar) { .table-scroll[data-scroll-y] { scrollbar-width: thin; } }
+  /* Tables height. A `bounded` table (the default) is capped at
+     `--table-max-h`, and at the fold when it starts on the first screen
+     (`--table-room`, `useBoundedRoom`); a `fill` table's cap is measured by
+     `useFillHeight` (inline max-height). Both scroll inside the frame, and
+     while they do the header row stays pinned on the table's surface. The
+     header's rule moves onto the pinned cells (a collapsed border does not
+     travel with a sticky cell), and the pinned name column's header cell
+     sits over both scrolling directions. `auto` is uncapped. */
+  .dt[data-table-height="bounded"] > .table-scroll { max-height: min(var(--table-max-h), var(--table-room, var(--table-max-h))); }
+  .dt .dt { --table-room: initial; }
+  .dt[data-table-height]:not([data-table-height="auto"]) > .table-scroll[data-scroll-y] > table > thead > tr { border-bottom-color: transparent; }
+  .dt[data-table-height]:not([data-table-height="auto"]) > .table-scroll[data-scroll-y] > table > thead > tr > th {
+    position: sticky; top: 0; z-index: 2; background-color: var(--table-bg); box-shadow: inset 0 -1px 0 var(--edge);
+  }
+  .dt[data-table-height]:not([data-table-height="auto"]) > .table-scroll[data-scroll-y][data-sticky-first] > table > thead > tr > th:first-child { z-index: 3; }
+  /* Never flush to a box's border where the gutter is 0 (a flyout, a framed
+     hand table in a chat or dialog box). */
+  .table-rail { padding: .375rem 1rem; cursor: default; touch-action: none; }
+  .table-rail-track { position: relative; height: .375rem; border-radius: 9999px; background-color: color-mix(in srgb, var(--fg) 7%, transparent); }
+  .table-rail-thumb { position: absolute; inset-block: 0; left: 0; border-radius: 9999px; background-color: color-mix(in srgb, var(--fg) 30%, transparent); cursor: grab; transition: background-color .15s; }
+  .table-rail-thumb:hover, .table-rail-thumb:active { background-color: color-mix(in srgb, var(--fg) 48%, transparent); }
+  .table-rail-thumb:active { cursor: grabbing; }
+  /* A meter's or progress bar's empty track: an ink wash, so it reads on a card and in a sunken well alike, light and dark. */
+  .meter-track { background-color: color-mix(in srgb, var(--fg) 12%, transparent); }
+  /* The name column stays while the rest scrolls under it. Only while the
+     table overflows and the column leaves room to scroll — at most 60 % of
+     the frame (`data-sticky-first`, set by `useScrollEdges`): a sticky cell
+     needs an opaque fill, and a table that fits keeps whatever plane it sits
+     on. The fill is the table's surface (`--table-bg`), the hover and
+     selected fill on a row that has one; once scrolled off the start, a
+     hairline and a soft shadow part it from the columns passing under it. */
+  .table-scroll[data-sticky-first] > table > :is(thead, tbody, tfoot) > tr > :first-child { position: sticky; left: 0; z-index: 1; background-color: var(--table-bg); }
+  .table-scroll[data-sticky-first] > table > tbody > tr:is(.cursor-pointer:hover, [aria-current="true"]) > :first-child { background-color: var(--bg-sunken); }
+  /* The sticky column's edge is the hairline alone (`--edge`, the border
+     token), inside the cell, and only while the table is scrolled off its
+     start. */
+  .table-scroll[data-sticky-first]:is([data-overflow="start"], [data-overflow="both"]) > table > :is(thead, tbody, tfoot) > tr > :first-child::after {
+    content: ''; position: absolute; inset-block: 0; right: 0; width: 1px; pointer-events: none; background-color: var(--edge);
+  }
+
+  .section-navigation {
+    width: var(--nav-width);
+    flex-shrink: 0;
+    padding: 1rem .5rem;
+    overflow-y: auto;
+    /* A soft shade at the foot while more of the list sits below, CSS only,
+       so a band cut mid-row at a short window shows that it scrolls. The
+       cover rides with the content (`local`) and hides the shade (`scroll`)
+       once the end is in view. */
+    background:
+      /* The cover is solid and exactly as tall as the shade, so nothing shows
+         through with nothing to scroll. */
+      /* The cover and the band are one colour, `--band-bg`, so a caller that
+         recolours the band (`!bg-canvas`) recolours the cover too. */
+      linear-gradient(var(--band-bg), var(--band-bg)) center bottom / 100% 1.25rem no-repeat local,
+      linear-gradient(to top, color-mix(in srgb, var(--fg) 10%, transparent), transparent) center bottom / 100% 1.25rem no-repeat scroll,
+      var(--band-bg);
+    border-right: 1px solid var(--edge);
+  }
+  .section-navigation { --band-bg: var(--navigation); }
+  .section-navigation:is(.bg-canvas, .\!bg-canvas) { --band-bg: var(--bg-canvas); }
+  .section-navigation:is(.bg-panel, .\!bg-panel) { --band-bg: var(--bg-surface); }
+  /* The nav-first mobile state: full width under `md`, the one nav width at
+     and above it. Declared here, as one rule, rather than as a
+     `w-full md:w-auto` utility pair. */
+  /* The page gutter between a band and the content beside it. A surface whose content
+     brings its own page padding sets `--band-gutter: 0` on the band's root. */
+  .band-content-gutter { padding-left: var(--band-gutter, 2rem); }
+  .section-navigation-stack { width: 100%; }
+  @media (min-width: 768px) { .section-navigation-stack { width: var(--nav-width); } }
+  .section-navigation button, .section-navigation a { min-height: 2.25rem; }
+  /* The selected navigation row is the *one* accent, never a per-app hue. */
+  .section-navigation button[aria-current="page"],
+  .section-navigation a[aria-current="page"] {
+    color: var(--accent);
+    background: var(--accent-weak);
+    font-weight: 500;
+  }
+  .section-navigation button[aria-current="page"] svg,
+  .section-navigation a[aria-current="page"] svg { color: var(--accent); }
+}
+
+/* ---------------------------------------------------------------------------
+ * Button (stage 2: plain CSS, no utility classes in the markup).
+ *
+ * `Button`, `LinkButton` and `buttonClasses()` draw with these `s-button-*`
+ * recipes. Each is one class, so its weight is the utility's it replaced
+ * (a state is one step up, `:hover`, `:disabled`, `[aria-disabled="true"]`),
+ * and a caller's layout class (`w-full`, `mt-2`) always wins. A blocked
+ * button that stays focusable (`aria-disabled`) wears the `:disabled` look
+ * through its `[aria-disabled="true"]` twin. The values are the 0.3.0-alpha.0
+ * utilities' own, token for token; `--tw-*-opacity` is kept so the computed
+ * style is unchanged.
+ * ------------------------------------------------------------------------- */
+@keyframes spin { to { transform: rotate(360deg); } }
+@layer components {
+  .s-button-glyph-sm { margin-right: 0.375rem; }
+  .s-button-glyph-md { margin-right: 0.5rem; }
+  .s-button-glyph { display: inline-block; vertical-align: middle; }
+  .s-button-reason-wrap-full { display: flex; width: 100%; min-width: 0px; flex-direction: column; align-items: stretch; gap: 0.25rem; }
+  .s-button { display: inline-flex; align-items: center; white-space: nowrap; transition-property: background-color,color,border-color,filter,transform; transition-timing-function: var(--ease-move); transition-duration: var(--duration-quick); }
+  .s-button-reason-wrap { display: inline-flex; min-width: 0px; max-width: 100%; flex-wrap: wrap; align-items: center; justify-content: flex-end; column-gap: 0.75rem; row-gap: 0.25rem; }
+  .s-button-spinner { height: 1rem; width: 1rem; flex-shrink: 0; animation: spin 1s linear infinite, strata-fade var(--duration-quick) var(--ease-enter) backwards; }
+  .s-button-icon-sm { height: 1.75rem; width: 1.75rem; flex-shrink: 0; padding: 0px; font-size: 0.75rem; line-height: 1rem; }
+  .s-button-sm { height: 2rem; gap: 0.375rem; padding-left: 0.75rem; padding-right: 0.75rem; font-size: 0.75rem; line-height: 1rem; }
+  .s-button-md { height: 2rem; gap: 0.5rem; padding-left: 0.875rem; padding-right: 0.875rem; font-size: 0.875rem; line-height: 1.25rem; }
+  .s-button-icon { height: 2rem; width: 2rem; flex-shrink: 0; padding: 0px; font-size: 0.875rem; line-height: 1.25rem; }
+  .s-button-link-sm { height: 2rem; gap: 0.25rem; padding-left: 0px; padding-right: 0px; font-size: 0.8125rem; line-height: 1.125rem; }
+  .s-button-link-md { height: 2rem; gap: 0.375rem; padding-left: 0px; padding-right: 0px; font-size: 0.875rem; line-height: 1.25rem; }
+  .s-button-reason { min-width: 0px; font-size: 0.8125rem; line-height: 1.125rem; --tw-text-opacity: 1; color: color-mix(in srgb, var(--fg-muted) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-center { justify-content: center; }
+  .s-button-pill { border-radius: 9999px; }
+  /* **Corners.** One scale, computed radii with the squircle span:
+     surface (tables, cards, menus, dialogs) = radius-lg x span (20);
+     control (32 px high: half of it) = surface - 4 (16);
+     a shape set inside another = outer - gap, never more than half its height
+     (a menu row 4 px in: 16; a segment 3 px in: 13). */
+  .s-button-rounded, .s-corner-control {
+    border-radius: calc(var(--radius-lg) * var(--s-corner-span, 1.5) - 4px);
+    corner-shape: squircle;
+  }
+  /* Every frame the kit draws has the squircle surface corner: tables, row
+     lists, grouped panels, cards and tiles. */
+  .s-corner-surface, .dt, [data-row-box], [data-section-boxed] {
+    border-radius: calc(var(--radius-lg) * var(--s-corner-span, 1.5));
+    corner-shape: squircle;
+  }
+  /* Controls side by side in one tool row: one height, one corner. */
+  [data-tool-row] :is(.s-button-pill, .s-button-rounded, button[aria-haspopup], [role="combobox"]) { border-radius: calc(var(--radius-lg) * var(--s-corner-span, 1.5) - 4px); corner-shape: squircle; }
+  [data-tool-row] :is(.s-button-small, .s-button-medium, [role="radiogroup"]) { height: 2rem; }
+  [data-tool-row] [role="radiogroup"] { flex-wrap: nowrap; padding-block: 2px; }
+  [data-tool-row] [role="radiogroup"] > button { min-height: 1.625rem; height: 1.625rem; border-radius: 13px; }
+  [data-tool-row] [role="radiogroup"], [data-tool-row] [role="radiogroup"] > button { corner-shape: squircle; }
+  [data-tool-row] :is(button, input, [role="combobox"]) { font-size: .8125rem; line-height: 1.125rem; }
+  /* A menu row sits 4 px inside its menu (1 px of border, 3 of padding), so its corner is 20 - 4. */
+  .s-corner-surface [data-menu-list], .s-corner-surface[data-menu-list] { padding: 3px; }
+  .s-button-text { border-radius: var(--radius-sm); }
+  .s-button-secondary { border-width: 1px; --tw-border-opacity: 1; border-color: color-mix(in srgb, var(--border-control) calc(var(--tw-border-opacity, 1) * 100%), transparent); --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--bg-surface) calc(var(--tw-bg-opacity, 1) * 100%), transparent); --tw-text-opacity: 1; color: color-mix(in srgb, var(--fg) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-danger { border-width: 1px; --tw-border-opacity: 1; border-color: color-mix(in srgb, var(--border-control) calc(var(--tw-border-opacity, 1) * 100%), transparent); --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--bg-surface) calc(var(--tw-bg-opacity, 1) * 100%), transparent); --tw-text-opacity: 1; color: color-mix(in srgb, var(--tone-danger-fg) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-fill { border-width: 0px; --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--action) calc(var(--tw-bg-opacity, 1) * 100%), transparent); --tw-text-opacity: 1; color: color-mix(in srgb, var(--action-fg) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-fill-danger { border-width: 0px; --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-danger-fg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); --tw-text-opacity: 1; color: color-mix(in srgb, var(--action-fg) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-pressed { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--accent-weak) calc(var(--tw-bg-opacity, 1) * 100%), transparent); --tw-text-opacity: 1; color: color-mix(in srgb, var(--accent) calc(var(--tw-text-opacity, 1) * 100%), transparent); text-decoration-line: none; }
+  .s-button-primary { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--action) calc(var(--tw-bg-opacity, 1) * 100%), transparent); --tw-text-opacity: 1; color: color-mix(in srgb, var(--action-fg) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-pressed-danger { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-danger-bg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); --tw-text-opacity: 1; color: color-mix(in srgb, var(--tone-danger-fg) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-pressed-info { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-info-bg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); --tw-text-opacity: 1; color: color-mix(in srgb, var(--tone-info-fg) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-pressed-neutral { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-neutral-bg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); --tw-text-opacity: 1; color: color-mix(in srgb, var(--fg) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-pressed-success { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-success-bg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); --tw-text-opacity: 1; color: color-mix(in srgb, var(--tone-success-fg) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-ghost { background-color: transparent; --tw-text-opacity: 1; color: color-mix(in srgb, var(--fg-muted) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-link { background-color: transparent; --tw-text-opacity: 1; color: color-mix(in srgb, var(--accent) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-link-neutral { background-color: transparent; --tw-text-opacity: 1; color: color-mix(in srgb, var(--fg-muted) calc(var(--tw-text-opacity, 1) * 100%), transparent); text-underline-offset: 3px; }
+  .s-button-tint-success { background-color: transparent; --tw-text-opacity: 1; color: color-mix(in srgb, var(--tone-success-fg) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-tint-warning { background-color: transparent; --tw-text-opacity: 1; color: color-mix(in srgb, var(--tone-warning-fg) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-tint-danger { background-color: transparent; --tw-text-opacity: 1; color: color-mix(in srgb, var(--tone-danger-fg) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-tint-info { background-color: transparent; --tw-text-opacity: 1; color: color-mix(in srgb, var(--tone-info-fg) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-tint-neutral { background-color: transparent; --tw-text-opacity: 1; color: color-mix(in srgb, var(--fg-muted) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-tint-violet { background-color: transparent; --tw-text-opacity: 1; color: color-mix(in srgb, var(--tone-violet-fg) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-tint-accent { background-color: transparent; --tw-text-opacity: 1; color: color-mix(in srgb, var(--accent) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-pressed-violet { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-violet-bg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); --tw-text-opacity: 1; color: color-mix(in srgb, var(--tone-violet-fg) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-pressed-warning { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-warning-bg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); --tw-text-opacity: 1; color: color-mix(in srgb, var(--tone-warning-fg) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-overlay { background-color: rgb(255 255 255 / 0.2); --tw-text-opacity: 1; color: rgb(255 255 255 / var(--tw-text-opacity, 1)); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  .s-button-medium { font-weight: 500; }
+  .s-button-regular { font-weight: 400; }
+  .s-button-reveal { opacity: 0; transition-property: opacity; transition-timing-function: cubic-bezier(.2, .8, .2, 1); transition-duration: 150ms; }
+  .s-button-danger:hover { --tw-border-opacity: 1; border-color: color-mix(in srgb, var(--tone-danger-border) calc(var(--tw-border-opacity, 1) * 100%), transparent); --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-danger-bg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); }
+  .s-button-tint-accent:hover { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--accent-weak) calc(var(--tw-bg-opacity, 1) * 100%), transparent); }
+  .s-button-pressed:hover { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--accent-weak) calc(var(--tw-bg-opacity, 1) * 100%), transparent); }
+  .s-button-tint-danger:hover { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-danger-bg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); }
+  .s-button-pressed-danger:hover { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-danger-bg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); }
+  .s-button-tint-info:hover { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-info-bg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); }
+  .s-button-pressed-info:hover { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-info-bg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); }
+  .s-button-secondary:hover { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-neutral-bg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); }
+  .s-button-ghost:hover { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-neutral-bg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); --tw-text-opacity: 1; color: color-mix(in srgb, var(--fg) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-tint-neutral:hover { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-neutral-bg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); --tw-text-opacity: 1; color: color-mix(in srgb, var(--fg) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-pressed-neutral:hover { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-neutral-bg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); }
+  .s-button-tint-success:hover { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-success-bg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); }
+  .s-button-pressed-success:hover { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-success-bg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); }
+  .s-button-tint-violet:hover { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-violet-bg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); }
+  .s-button-pressed-violet:hover { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-violet-bg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); }
+  .s-button-tint-warning:hover { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-warning-bg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); }
+  .s-button-pressed-warning:hover { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-warning-bg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); }
+  .s-button-overlay:hover { background-color: rgb(255 255 255 / 0.35); }
+  .s-button-link-neutral:hover { --tw-text-opacity: 1; color: color-mix(in srgb, var(--fg) calc(var(--tw-text-opacity, 1) * 100%), transparent); text-decoration-line: underline; }
+  .s-button-fill-danger:hover { filter: brightness(1.1); }
+  .s-button-primary:hover { filter: brightness(1.25); }
+  .s-button-fill:hover { filter: brightness(1.25); }
+  .s-button-reveal:focus-visible { opacity: 1; }
+  .s-button-primary:active { filter: brightness(.95); }
+  .s-button-fill:active { filter: brightness(.95); }
+  .s-button-fill-danger:active { filter: brightness(.95); }
+  /* A press gives a little (2 %), at once; a text link does not move. Not under reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-strata-motion="reduce"]) .s-button:active:not(:disabled):not([aria-disabled="true"]):not(.s-button-link):not(.s-button-link-neutral):not(.s-button-bare) { transform: scale(.98); transition-duration: var(--duration-instant); }
+  }
+  /* `variant="bare"`: a grid cell or an event chip the caller draws. No border,
+     fill, height, padding or weight of its own; it keeps the focus ring and the fade. */
+  .s-button-bare { height: auto; gap: 0.25rem; padding: 0px; border-width: 0px; background-color: transparent; color: inherit; font: inherit; text-align: inherit; }
+  .s-button-bare:disabled, .s-button-bare[aria-disabled="true"] { opacity: 0.45; }
+  .s-button-blockable:disabled { cursor: not-allowed; }
+  .s-button-overlay:disabled { background-color: rgb(255 255 255 / 0.1); color: rgb(255 255 255 / 0.5); }
+  .s-button-link-neutral:disabled { --tw-text-opacity: 1; color: color-mix(in srgb, var(--fg-faint) calc(var(--tw-text-opacity, 1) * 100%), transparent); text-decoration-line: none; }
+  .s-button-primary:disabled { opacity: 0.45; filter: brightness(1); }
+  .s-button-secondary:disabled { opacity: 0.45; }
+  .s-button-ghost:disabled { opacity: 0.45; }
+  .s-button-danger:disabled { opacity: 0.45; }
+  .s-button-fill:disabled { opacity: 0.45; filter: brightness(1); }
+  .s-button-fill-danger:disabled { opacity: 0.45; filter: brightness(1); }
+  .s-button-tint-success:disabled { opacity: 0.45; }
+  .s-button-tint-warning:disabled { opacity: 0.45; }
+  .s-button-tint-danger:disabled { opacity: 0.45; }
+  .s-button-tint-info:disabled { opacity: 0.45; }
+  .s-button-tint-neutral:disabled { opacity: 0.45; }
+  .s-button-tint-violet:disabled { opacity: 0.45; }
+  .s-button-tint-accent:disabled { opacity: 0.45; }
+  .s-button-danger:hover:disabled { --tw-border-opacity: 1; border-color: color-mix(in srgb, var(--border-control) calc(var(--tw-border-opacity, 1) * 100%), transparent); --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--bg-surface) calc(var(--tw-bg-opacity, 1) * 100%), transparent); }
+  .s-button-secondary:hover:disabled { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--bg-surface) calc(var(--tw-bg-opacity, 1) * 100%), transparent); }
+  .s-button-ghost:hover:disabled { background-color: transparent; --tw-text-opacity: 1; color: color-mix(in srgb, var(--fg-muted) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-tint-success:hover:disabled { background-color: transparent; }
+  .s-button-tint-warning:hover:disabled { background-color: transparent; }
+  .s-button-tint-danger:hover:disabled { background-color: transparent; }
+  .s-button-tint-info:hover:disabled { background-color: transparent; }
+  .s-button-tint-neutral:hover:disabled { background-color: transparent; }
+  .s-button-tint-violet:hover:disabled { background-color: transparent; }
+  .s-button-tint-accent:hover:disabled { background-color: transparent; }
+  .group:focus-within .s-button-reveal { opacity: 1; }
+  .group:hover .s-button-reveal { opacity: 1; }
+  .s-button-blockable[aria-disabled="true"] { cursor: not-allowed; }
+  .s-button-overlay[aria-disabled="true"] { background-color: rgb(255 255 255 / 0.1); color: rgb(255 255 255 / 0.5); }
+  .s-button-link-neutral[aria-disabled="true"] { --tw-text-opacity: 1; color: color-mix(in srgb, var(--fg-faint) calc(var(--tw-text-opacity, 1) * 100%), transparent); text-decoration-line: none; }
+  .s-button-primary[aria-disabled="true"] { opacity: 0.45; filter: brightness(1); }
+  .s-button-secondary[aria-disabled="true"] { opacity: 0.45; }
+  .s-button-ghost[aria-disabled="true"] { opacity: 0.45; }
+  .s-button-danger[aria-disabled="true"] { opacity: 0.45; }
+  .s-button-fill[aria-disabled="true"] { opacity: 0.45; filter: brightness(1); }
+  .s-button-fill-danger[aria-disabled="true"] { opacity: 0.45; filter: brightness(1); }
+  .s-button-tint-success[aria-disabled="true"] { opacity: 0.45; }
+  .s-button-tint-warning[aria-disabled="true"] { opacity: 0.45; }
+  .s-button-tint-danger[aria-disabled="true"] { opacity: 0.45; }
+  .s-button-tint-info[aria-disabled="true"] { opacity: 0.45; }
+  .s-button-tint-neutral[aria-disabled="true"] { opacity: 0.45; }
+  .s-button-tint-violet[aria-disabled="true"] { opacity: 0.45; }
+  .s-button-tint-accent[aria-disabled="true"] { opacity: 0.45; }
+  .s-button-danger:hover[aria-disabled="true"] { --tw-border-opacity: 1; border-color: color-mix(in srgb, var(--border-control) calc(var(--tw-border-opacity, 1) * 100%), transparent); --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--bg-surface) calc(var(--tw-bg-opacity, 1) * 100%), transparent); }
+  .s-button-secondary:hover[aria-disabled="true"] { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--bg-surface) calc(var(--tw-bg-opacity, 1) * 100%), transparent); }
+  .s-button-ghost:hover[aria-disabled="true"] { background-color: transparent; --tw-text-opacity: 1; color: color-mix(in srgb, var(--fg-muted) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-tint-success:hover[aria-disabled="true"] { background-color: transparent; }
+  .s-button-tint-warning:hover[aria-disabled="true"] { background-color: transparent; }
+  .s-button-tint-danger:hover[aria-disabled="true"] { background-color: transparent; }
+  .s-button-tint-info:hover[aria-disabled="true"] { background-color: transparent; }
+  .s-button-tint-neutral:hover[aria-disabled="true"] { background-color: transparent; }
+  .s-button-tint-violet:hover[aria-disabled="true"] { background-color: transparent; }
+  .s-button-tint-accent:hover[aria-disabled="true"] { background-color: transparent; }
+  .s-button-open[aria-expanded="true"] { --tw-bg-opacity: 1; background-color: color-mix(in srgb, var(--tone-neutral-bg) calc(var(--tw-bg-opacity, 1) * 100%), transparent); --tw-text-opacity: 1; color: color-mix(in srgb, var(--fg) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-expanded-ink[aria-expanded="true"] { --tw-text-opacity: 1; color: color-mix(in srgb, var(--fg) calc(var(--tw-text-opacity, 1) * 100%), transparent); }
+  .s-button-glyph>svg { display: block; }
+  @media (min-width: 640px) {
+    .s-button-sm { height: 1.75rem; }
+    .s-button-link-sm { height: 1.75rem; }
+  }
+}
+
+@layer base {
+  /* The page is the canvas in both themes, so a band, a pane or a card one step
+     off it reads the same way in light and dark in an app that paints nothing. */
+  html { background-color: var(--bg-canvas); color: var(--fg); }
+  :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  ::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+  /* A search field's own clear (×) in the muted ink, not the browser's glyph (white in dark). */
+  input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none; appearance: none; width: .75rem; height: .75rem; cursor: pointer;
+    background-color: var(--fg-muted);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 2l8 8M10 2l-8 8' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 2l8 8M10 2l-8 8' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  input[type="search"]::-webkit-search-cancel-button:hover { background-color: var(--fg); }
+}
+
+/* **A link is a faint hue with an underline.** The accent is ink (green is
+   status only), so a link takes `--link`, a quiet slate-indigo that passes AA
+   on every surface in both themes and stays clear of the status tones. Colour
+   alone cannot mark a link inside a sentence (it does not stand 3:1 off body
+   text), so a link carries an underline at rest (the link colour at 70%
+   alpha) in both themes; hover and keyboard focus take it to full colour. A
+   row's name set in `font-medium` (a table's first column, a list title) stays
+   ink: the row itself is the affordance there, and it underlines on hover
+   only. `.no-underline` opts a nav-like `text-accent` (a sidebar, a tab-like
+   switcher) out entirely. A `Button` link or accent tint
+   (`s-button-link`, `s-button-tint-accent`) is matched
+   the same way, at the same weight. */
+:is(a, button):is(.text-accent, .s-button-link, .s-button-tint-accent):not(.font-medium, .s-button-medium):not(.no-underline):not([aria-pressed]) {
+  color: var(--link);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--link) 70%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+/* A toggle (`aria-pressed`) is never a link, pressed or not. */
+:is(a, button):is(.text-accent, .s-button-link, .s-button-tint-accent):not(.no-underline):not([aria-pressed]):is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+  text-decoration-color: var(--link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+/* A disabled link (`Button variant="link"`) is faint and never underlines.
+   The rules above outrank a `disabled:` utility, so this is here, after them,
+   at their weight. */
+:is(a, button):is(.text-accent, .s-button-link, .s-button-tint-accent):not(.font-medium, .s-button-medium):not(.no-underline):is(:disabled, [aria-disabled="true"]) {
+  color: var(--fg-faint);
+  text-decoration-line: none;
+}
+/* `IdLink`: a branch, a SHA or a run number linked inside a line. The value in
+   ink with tabular figures and no underline at rest, so a row of them reads as
+   values; hover and keyboard focus draw the link colour and its underline. */
+a.s-id-link {
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+  text-decoration-line: none;
+  border-radius: var(--radius-sm);
+}
+a.s-id-link:is(:hover, :focus-visible) {
+  color: var(--link);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* **The keyboard ring on a field.** An app that tracks how the person is
+   working sets `data-input="pointer"` on the root (and takes it off on Tab):
+   a click, or a field the page focused itself, then only steps the edge one
+   grey darker. With no attribute the ring shows, the safe default. A field
+   matches `:focus-visible` on a click too, so the selector alone cannot say. */
+:root, .dark { --focus-ring-field: 0 0 0 2px var(--accent); }
+:root[data-input="pointer"] { --focus-ring-field: 0 0 #0000; }
+@layer base {
+  :root[data-input="pointer"] :where(input:not([type="checkbox"], [type="radio"]), textarea, select):focus-visible {
+    outline: none;
+    border-color: var(--border-hover);
+  }
+}
+
+/* **A focused field changes itself.** A text control (input, textarea,
+   select, a listbox or combobox trigger) has its own border, so an outline
+   2px outside it would draw a second frame around the first. Here the border
+   turns the accent and a 3px halo hugs it (shadcn's input, Radix step 8
+   "focus rings"); an invalid control keeps the danger tone while focused, so
+   the error does not vanish as you fix it. Forced colours drop box-shadows,
+   so there the outline comes back. */
+@layer components {
+  .control-focus:focus, .control-focus:focus-visible,
+  .control-focus-within:focus-within {
+    outline: none;
+    border-color: var(--border-hover);
+    box-shadow: var(--focus-ring-field);
+  }
+  .control-focus[aria-invalid="true"]:focus,
+  .control-focus[aria-invalid="true"]:focus-visible {
+    border-color: var(--tone-danger-fg);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone-danger-fg) 25%, transparent);
+  }
+  @media (forced-colors: active) {
+    .control-focus:focus, .control-focus:focus-visible,
+    .control-focus-within:focus-within { outline: 2px solid CanvasText; outline-offset: 1px; }
+  }
+}
+
+/* Keep responsive overrides after component recipes in Tailwind’s cascade. */
+@layer utilities {
+  /* **Numbers in tabular figures; mono is code.** A fact (a date, a count, an
+     id, a version) is Inter with tabular figures, so a column of numbers
+     lines up; JetBrains Mono is for code, logs, commands and editors only. */
+  .text-meta {
+    font-size: .75rem;
+    line-height: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+
+@media (prefers-reduced-motion: reduce) {
+  /* Transitions to zero, not to a hair: a hair on every element makes each
+     default `transition-property: all` a transition, `visibility` included,
+     and a panel shown from hidden cannot take focus for a frame. */
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
+}
+
+}
+
+/* ---------------------------------------------------------------------------
+ * Chart marks.
+ *
+ * A bar, a stacked segment and a legend swatch carry their colour in
+ * `--chart-mark` and, when the chart has several series, their texture in
+ * `--chart-pattern`. Solid is the default: the palette is colour-vision safe,
+ * stacked parts are parted by a gap of surface, the legend reads in stack
+ * order, and the tooltip and the table name every part. The texture is added
+ * where colour is not enough — a reader who asked for more contrast, forced
+ * colours (where every hue becomes one system colour), or a caller that
+ * passed `patterns`.
+ * ------------------------------------------------------------------------- */
+.chart-mark { fill: var(--chart-mark); }
+.chart-mark-patterned { fill: var(--chart-pattern, var(--chart-mark)); }
+.chart-line { stroke: var(--chart-mark); }
+
+@media (prefers-contrast: more) {
+  .chart-mark { fill: var(--chart-pattern, var(--chart-mark)); }
+}
+
+@media (forced-colors: active) {
+  /* Every hue would collapse into one system colour; draw the marks in the
+     text colour, keep the textures (in the canvas colour) and the dashes as
+     the channel that tells series apart, and edge each mark in Canvas so
+     touching parts stay separate. */
+  .chart-mark {
+    forced-color-adjust: none;
+    fill: var(--chart-pattern, CanvasText);
+    stroke: Canvas;
+    stroke-width: 1px;
+  }
+  .chart-pattern-bg { forced-color-adjust: none; fill: CanvasText; }
+  .chart-pattern-ink { forced-color-adjust: none; stroke: Canvas; fill: Canvas; }
+  .chart-line { forced-color-adjust: none; stroke: CanvasText; }
+}
+
+
+/* DotFacts separator. The dot is drawn on a zero-size inline-block marker; a
+   word joiner (U+2060) after the marker glues it to the next fact so a wrap
+   never leaves the marker alone on a line (it would then lead the next line's
+   ink by --dot-half). */
+[data-dot-sep]::after { content: '\2060'; }
+/* A fact that leads with a status dot shows no drawn "·" (the status dot is
+   the separator); the gap and the sr-only "· " stay. `:has` covers the first
+   paint; `markLineStarts` sets the same (data-dot-status). */
+[data-dot-fact]:has(> [data-dot-sep-text] + [data-state]) > [data-dot-sep],
+[data-dot-fact][data-dot-status] > [data-dot-sep] { visibility: hidden; }
+
+
+/* ---------------------------------------------------------------------------
+ * States, Progress and the left drawer.
+ *
+ * The indeterminate stretch of a `Progress` bar and a refreshing region's
+ * header line, the spinner's turn, and a `Drawer side="left"` sliding in from
+ * its own edge. All three stop under reduced motion (the components also drop
+ * the class there, so the rule holds without this sheet).
+ */
+@keyframes strata-indeterminate { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+.strata-indeterminate { animation: strata-indeterminate 1.4s var(--ease, ease) infinite; }
+@keyframes strata-spin { to { transform: rotate(360deg); } }
+.strata-spin { animation: strata-spin .9s linear infinite; }
+@keyframes strata-slide-in-left { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+.strata-slide-in-left { animation: strata-slide-in-left var(--duration-standard, 200ms) var(--ease-enter, ease) both; }
+@media (prefers-reduced-motion: reduce) {
+  .strata-indeterminate, .strata-spin, .strata-slide-in-left { animation: none; }
+}
+
+/* Table type and lines. Lines inside a box are lighter than the box; one body
+   size, a quiet header, names at medium weight, figures that line up. */
+@layer components {
+  .dt { --strata-table-rule: var(--edge); }
+  .dt table { font-variant-numeric: tabular-nums; }
+  /* The first line of every cell in a row sits on one baseline. */
+  .dt table > tbody > tr:not(:has(> td img, > td [data-brand-mark-kind], > td input)) > td { vertical-align: baseline; }
+  .dt table > thead > tr > th { color: var(--fg-faint); font-size: .75rem; line-height: 1rem; font-weight: 500; }
+  .dt table > tbody > tr > td { font-size: .8125rem; line-height: 1.125rem; transition: background-color .15s ease, background-image .15s ease; }
+  .dt table > tbody > tr > td :is(.text-sm) { font-size: .8125rem; line-height: 1.125rem; }
+  .dt table > tbody > tr > td :is(.text-small, .text-meta) { font-size: .75rem; line-height: 1rem; }
+  .dt table > tbody > tr > td :is(.font-semibold) { font-weight: 500; }
+  .dt table > tbody > tr > td [data-state] { font-size: .8125rem; line-height: 1.125rem; }
+  /* A badge in a line of text never makes its row taller than the row beside it. */
+  [data-state]:not([data-inline-tag]) { line-height: 1rem; }
+  /* One icon weight. */
+  svg.lucide { stroke-width: 1.6; }
+  @media (prefers-reduced-motion: reduce) { .dt table > tbody > tr > td { transition: none; } }
+}
+
+@layer components {
+  /* A readout group is a framed box like every other one, never a tinted slab. */
+  [data-well].bg-sunken, .dark [data-well].bg-sunken { background-color: var(--bg-surface); border: 1px solid var(--border-subtle); }
+  /* Loading rows are drawn in the frame their content will take, unless something already frames them. */
+  [data-skeleton-rows]:not(:where([data-row-box] *, .dt *, [data-section-boxed] *, [data-section-card] *, [data-well] *, .s-corner-surface *, .rounded-lg *, [role="dialog"] *, aside *, nav *)) {
+    border: 1px solid var(--border-subtle); background-color: var(--bg-surface); padding-inline: var(--cell-edge);
+    border-radius: calc(var(--radius-lg) * var(--s-corner-span, 1.5)); corner-shape: squircle;
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "extends": "./tsconfig.test.json",
+  "//": "The typecheck on @types/react 19 (npm run typecheck:react19): every react / react-dom / Testing Library import resolves to test/react19, which scripts/react-matrix.mjs installs.",
+  "compilerOptions": {
+    "paths": {
+      "react": [
+        "./test/react19/node_modules/@types/react"
+      ],
+      "react/*": [
+        "./test/react19/node_modules/@types/react/*"
+      ],
+      "react-dom": [
+        "./test/react19/node_modules/@types/react-dom"
+      ],
+      "react-dom/*": [
+        "./test/react19/node_modules/@types/react-dom/*"
+      ],
+      "@testing-library/react": [
+        "./test/react19/node_modules/@testing-library/react"
+      ],
+      "@testing-library/react/*": [
+        "./test/react19/node_modules/@testing-library/react/*"
+      ]
+    }
+  }
+}

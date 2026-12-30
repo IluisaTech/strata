@@ -1,0 +1,64 @@
+/* Image: a picture in a box sized before it loads. The box's shape comes from
+   an inline aspect-ratio; the plate (sunken fill and hairline) is the kit's
+   frame; the radius is the kit's, never a prop. Plain CSS on the tokens. */
+.strata-image { display: block; margin: 0; max-width: 100%; }
+.strata-image__plate {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+.strata-image__plate[data-frame] {
+  background-color: var(--bg-sunken);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+}
+/* The placeholder after the first second: the plate alone, no shimmer. */
+.strata-image__plate[data-placeholder] { background-color: var(--bg-sunken); }
+.strata-image__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease);
+}
+.strata-image__img[data-loaded] { opacity: 1; }
+.strata-image__plate:not([style*="aspect-ratio"]) .strata-image__img { height: auto; }
+.strata-image__fail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 2.5rem;
+  padding: .75rem;
+  color: var(--fg-muted);
+  font-size: .8125rem;
+  line-height: 1.25rem;
+  text-align: center;
+}
+.strata-image__caption { margin-top: .5rem; color: var(--fg-muted); font-size: .8125rem; line-height: 1.25rem; }
+
+/* Enlarge: the whole picture is the button; the kit's accent outline on keyboard focus. */
+.strata-image__enlarge {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: var(--radius-md);
+  cursor: zoom-in;
+}
+.strata-image__enlarge:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.strata-image__large { display: flex; align-items: center; justify-content: center; max-height: 80vh; }
+.strata-image__large-img { display: block; max-width: 100%; max-height: 80vh; object-fit: contain; }
+
+/* Dark mode: a diagram gets a light plate so a transparent drawing stays legible. */
+.dark .strata-image[data-tone="diagram"] .strata-image__plate { background-color: var(--fg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .strata-image__img { transition: none; }
+}
+@media (forced-colors: active) {
+  .strata-image__plate[data-frame] { box-shadow: none; outline: 1px solid CanvasText; outline-offset: -1px; }
+}

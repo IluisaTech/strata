@@ -1,0 +1,208 @@
+{
+  "$description": "The core component set: the names a product reaches for first. `today` is the export to use while a core name is not built yet; `note` says what to do where no export stands in.",
+  "components": [
+    {
+      "name": "Button"
+    },
+    {
+      "name": "Menu"
+    },
+    {
+      "name": "Toolbar"
+    },
+    {
+      "name": "FormActions"
+    },
+    {
+      "name": "CopyButton"
+    },
+    {
+      "name": "Field"
+    },
+    {
+      "name": "Input"
+    },
+    {
+      "name": "NumberInput"
+    },
+    {
+      "name": "DateInput"
+    },
+    {
+      "name": "DateRangeInput"
+    },
+    {
+      "name": "TimeInput"
+    },
+    {
+      "name": "TimeZoneSelect"
+    },
+    {
+      "name": "TimeRangePicker"
+    },
+    {
+      "name": "Calendar"
+    },
+    {
+      "name": "Select"
+    },
+    {
+      "name": "Combobox",
+      "today": "SearchSelect / Listbox"
+    },
+    {
+      "name": "Checkbox"
+    },
+    {
+      "name": "RadioGroup",
+      "today": "Radio / OptionCards"
+    },
+    {
+      "name": "Switch"
+    },
+    {
+      "name": "Slider"
+    },
+    {
+      "name": "FileInput"
+    },
+    {
+      "name": "Tabs"
+    },
+    {
+      "name": "SegmentedControl"
+    },
+    {
+      "name": "StatusTag"
+    },
+    {
+      "name": "Tag",
+      "today": "TypeTag"
+    },
+    {
+      "name": "Meter"
+    },
+    {
+      "name": "Progress"
+    },
+    {
+      "name": "StatusBar"
+    },
+    {
+      "name": "UnitGrid"
+    },
+    {
+      "name": "DataTable"
+    },
+    {
+      "name": "List"
+    },
+    {
+      "name": "KeyValues"
+    },
+    {
+      "name": "DotFacts"
+    },
+    {
+      "name": "IdMeta"
+    },
+    {
+      "name": "CodeBlock",
+      "today": "CommandBlock"
+    },
+    {
+      "name": "LogView"
+    },
+    {
+      "name": "StatTile"
+    },
+    {
+      "name": "LineChart"
+    },
+    {
+      "name": "BarChart"
+    },
+    {
+      "name": "PageShell"
+    },
+    {
+      "name": "PageColumn"
+    },
+    {
+      "name": "PageHeading"
+    },
+    {
+      "name": "Breadcrumbs",
+      "note": "none in the kit yet; the way back (`App / Family / Object`) is your app bar's"
+    },
+    {
+      "name": "Section"
+    },
+    {
+      "name": "Surface"
+    },
+    {
+      "name": "ReadoutSplit"
+    },
+    {
+      "name": "Disclosure",
+      "today": "SectionDisclosure"
+    },
+    {
+      "name": "StateMessage"
+    },
+    {
+      "name": "AsyncRegion"
+    },
+    {
+      "name": "Callout"
+    },
+    {
+      "name": "InlineError"
+    },
+    {
+      "name": "Toast"
+    },
+    {
+      "name": "Dialog"
+    },
+    {
+      "name": "Drawer"
+    },
+    {
+      "name": "Popover"
+    },
+    {
+      "name": "Tooltip"
+    },
+    {
+      "name": "NavList",
+      "today": "NavItem"
+    },
+    {
+      "name": "SectionBand"
+    },
+    {
+      "name": "Pager"
+    },
+    {
+      "name": "Stepper"
+    },
+    {
+      "name": "Tree",
+      "today": "List"
+    },
+    {
+      "name": "Kbd",
+      "today": "Tooltip, with the shortcut in its text"
+    },
+    {
+      "name": "Avatar",
+      "today": "ActorLine"
+    },
+    {
+      "name": "InlineEdit",
+      "today": "Input with Button"
+    }
+  ]
+}

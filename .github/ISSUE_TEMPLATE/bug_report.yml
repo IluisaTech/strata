@@ -1,0 +1,14 @@
+name: Bug report
+description: Something in Strata does not work as documented
+labels: [bug]
+body:
+  - type: input
+    attributes: {label: Version, description: "The version of @iluisa/strata"}
+    validations: {required: true}
+  - type: input
+    attributes: {label: React, browser and system}
+  - type: textarea
+    attributes: {label: What happens, description: "What you did, what you expected and what you got"}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Smallest example, description: "Code or a link. No secrets or personal data."}

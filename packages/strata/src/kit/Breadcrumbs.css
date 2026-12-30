@@ -1,0 +1,57 @@
+/* Breadcrumbs: one quiet line of parents, muted ink, the page in full ink.
+   Separators are drawn in the faint ink and hidden from assistive technology.
+   Plain CSS on the tokens; no utility classes. */
+.strata-breadcrumbs { min-width: 0; font-size: .8125rem; line-height: 1.25rem; }
+.strata-breadcrumbs__list {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: .25rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.strata-breadcrumbs[data-overflow="wrap"] .strata-breadcrumbs__list { flex-wrap: wrap; }
+.strata-breadcrumbs__item { display: inline-flex; align-items: center; gap: .25rem; min-width: 0; color: var(--fg-muted); }
+.strata-breadcrumbs__item > span:first-child { min-width: 0; }
+.strata-breadcrumbs__link, .strata-breadcrumbs__plain {
+  display: block;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  text-decoration: none;
+}
+.strata-breadcrumbs__link:hover { color: var(--fg); text-decoration: underline; text-underline-offset: .2em; }
+.strata-breadcrumbs__link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.strata-breadcrumbs__sep { color: var(--fg-faint); user-select: none; }
+.strata-breadcrumbs__item--current { flex: 0 1 auto; min-width: 0; }
+.strata-breadcrumbs__current {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg);
+  font-weight: 500;
+}
+.strata-breadcrumbs__menu-link {
+  display: block;
+  width: 100%;
+  padding: .375rem .5rem;
+  border-radius: var(--radius-md);
+  color: var(--fg);
+  font-size: .8125rem;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.strata-breadcrumbs__menu-link:hover, .strata-breadcrumbs__menu-link:focus-visible { background-color: var(--bg-sunken); outline: none; }
+.strata-breadcrumbs__menu-link[aria-disabled="true"] { color: var(--fg-muted); cursor: default; }
+@media (forced-colors: active) {
+  .strata-breadcrumbs__menu-link:focus-visible { outline: 2px solid CanvasText; }
+}

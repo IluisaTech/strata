@@ -1,0 +1,22 @@
+/** Types for `scripts/setup-snippets.mjs` (setup text shared by the agent docs and the site). */
+export declare const CREATE_VITE: string;
+export declare const CREATE: string;
+export declare const CREATE_WHY: string;
+export declare const CSS_REPLACE: string;
+export declare const APP_MAIN: string;
+export declare const MAIN_TSX: string;
+export declare const APP_FRAME: string;
+export declare const SETTINGS_PAGE: string;
+export declare const LIST_PAGE: string;
+export declare const DETAIL_PAGE: string;
+export declare const PRODUCT_NAMES_JSON: string;
+export declare const PRODUCT_WORDS_MAIN: string;
+export declare const PRODUCT_WORDS_LINT: string;
+export declare const kitProvider: () => string;
+export declare const PAGE_PATTERN_ITEMS: string[];
+export declare const PAGE_PATTERN_CODE: Record<number, [string, string]>;
+export declare const PRODUCT_WORDS_INTRO: string;
+export declare const PRODUCT_WORDS_ITEMS: string[];
+export declare const A11Y_HOSTS: string;
+export declare const A11Y_HOSTS_TEST: string;
+export declare const A11Y_TEST_INSTALL: string;

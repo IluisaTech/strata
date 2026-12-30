@@ -1,0 +1,12 @@
+/* Timestamp: a fact, so Inter in tabular figures (never mono); the exact
+   instant is in the kit Tooltip on hover and keyboard focus. Plain CSS on the
+   tokens; no utility classes. */
+.strata-timestamp {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: inherit;
+}
+.strata-timestamp[tabindex] { border-radius: var(--radius-sm); cursor: default; }
+.strata-timestamp[tabindex]:hover { text-decoration: underline dotted; text-underline-offset: .2em; }
+.strata-timestamp[tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.strata-timestamp[data-empty] { color: var(--fg-faint); }

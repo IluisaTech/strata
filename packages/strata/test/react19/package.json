@@ -1,0 +1,12 @@
+{
+  "name": "strata-react19-matrix",
+  "private": true,
+  "description": "React 19 for the kit's test and typecheck matrix (scripts/react-matrix.mjs), installed on its own (outside the workspace) so the package's default stays React 18. No @testing-library/dom here (legacy-peer-deps): Testing Library resolves the package's copy, the one user-event and test/setup.ts configure.",
+  "dependencies": {
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

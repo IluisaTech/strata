@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="200" viewBox="0 0 640 200">
+  <rect width="640" height="200" fill="#ffffff"/>
+  <g font-family="system-ui, sans-serif" font-size="16" fill="#18181b" text-anchor="middle">
+    <rect x="30" y="70" width="140" height="60" rx="6" fill="#f4f4f5" stroke="#71717a"/>
+    <text x="100" y="105">Push</text>
+    <rect x="250" y="70" width="140" height="60" rx="6" fill="#f4f4f5" stroke="#71717a"/>
+    <text x="320" y="105">Build and test</text>
+    <rect x="470" y="70" width="140" height="60" rx="6" fill="#f4f4f5" stroke="#71717a"/>
+    <text x="540" y="105">Publish</text>
+  </g>
+  <g stroke="#71717a" stroke-width="2" fill="none">
+    <path d="M170 100h72m-8-6 8 6-8 6"/>
+    <path d="M390 100h72m-8-6 8 6-8 6"/>
+  </g>
+</svg>

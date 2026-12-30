@@ -1,0 +1,54 @@
+/* NumberInput: the kit's control chrome (one border, the accent border and a
+   3px halo on focus, the danger ink when invalid) around a right-aligned
+   number in tabular figures, with quiet − and + at the ends. Plain CSS on the
+   tokens; no utility classes. */
+.strata-number { display: inline-flex; flex-direction: column; gap: .375rem; min-width: 0; }
+.strata-number__box {
+  display: inline-flex;
+  align-items: center;
+  gap: .125rem;
+  height: 2rem;
+  padding-inline: .125rem;
+  border: 1px solid var(--border-control);
+  border-radius: calc(var(--radius-md) * var(--s-corner-span, 1.5));
+  corner-shape: squircle;
+  background-color: var(--bg-surface);
+  color: var(--fg);
+  transition: border-color var(--dur-1) var(--ease);
+}
+.strata-number__box:focus-within {
+  border-color: var(--border-hover);
+  box-shadow: var(--focus-ring-field);
+}
+.strata-number[data-invalid] .strata-number__box { border-color: var(--tone-danger-fg); }
+.strata-number[data-invalid] .strata-number__box:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone-danger-fg) 25%, transparent);
+}
+.strata-number[data-disabled] .strata-number__box { background-color: var(--bg-sunken); color: var(--fg-faint); cursor: not-allowed; }
+.strata-number__input {
+  flex: 1 1 auto;
+  min-width: 3rem;
+  width: 100%;
+  height: 100%;
+  padding-inline: .5rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-sans);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+/* The box draws the focus; the input's own outline would draw a second ring inside it. */
+.strata-number__input:focus, .strata-number__input:focus-visible { outline: none; }
+.strata-number__input::placeholder { color: var(--fg-faint); }
+.strata-number__input[readonly] { cursor: default; }
+.strata-number__suffix { padding-inline-end: .375rem; color: var(--fg-muted); font-size: .875rem; white-space: nowrap; }
+.strata-number__step { flex: none; color: var(--fg-muted); }
+.strata-number__message { font-size: .75rem; line-height: 1rem; color: var(--tone-danger-fg); }
+@media (forced-colors: active) {
+  .strata-number__box:focus-within { outline: 2px solid CanvasText; outline-offset: 1px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strata-number__box { transition: none; }
+}

@@ -1,0 +1,1320 @@
+{
+  "$description": "Tier 1 — primitives. Every opaque colour the semantic tier uses, once, grouped by OKLCH hue family and named by OKLCH lightness (`neutral.98` is L = 0.98). Values are sRGB as DTCG 2025.10 colour objects; the OKLCH reading is in `$extensions`. Primitives are never emitted as CSS variables and never named by a component: a component names a role (tier 2).",
+  "color": {
+    "$type": "color",
+    "neutral": {
+      "18": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0667,
+            0.0667,
+            0.0745
+          ],
+          "hex": "#111113"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(17.85% 0.0041 286.0)"
+          }
+        }
+      },
+      "19": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0784,
+            0.0784,
+            0.0863
+          ],
+          "hex": "#141416"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(19.21% 0.0040 286.0)"
+          }
+        }
+      },
+      "21": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0941,
+            0.0941,
+            0.1059
+          ],
+          "hex": "#18181b"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(21.03% 0.0059 285.9)"
+          }
+        }
+      },
+      "23": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1098,
+            0.1137,
+            0.1294
+          ],
+          "hex": "#1c1d21"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(23.14% 0.0078 274.6)"
+          }
+        }
+      },
+      "24": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1216,
+            0.1216,
+            0.1373
+          ],
+          "hex": "#1f1f23"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(24.10% 0.0076 285.8)"
+          }
+        }
+      },
+      "25": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1255,
+            0.1255,
+            0.1412
+          ],
+          "hex": "#202024"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(24.52% 0.0075 285.8)"
+          }
+        }
+      },
+      "27": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.149,
+            0.149,
+            0.1686
+          ],
+          "hex": "#26262b"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(27.07% 0.0092 285.8)"
+          }
+        }
+      },
+      "28": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1843,
+            0.1529,
+            0.0941
+          ],
+          "hex": "#2f2718"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(27.72% 0.0281 82.7)"
+          }
+        }
+      },
+      "29": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1686,
+            0.1686,
+            0.1961
+          ],
+          "hex": "#2b2b32"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(29.19% 0.0126 285.6)"
+          }
+        }
+      },
+      "30": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1804,
+            0.1804,
+            0.2039
+          ],
+          "hex": "#2e2e34"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(30.36% 0.0107 285.7)"
+          }
+        }
+      },
+      "36": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2392,
+            0.2392,
+            0.2706
+          ],
+          "hex": "#3d3d45"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(36.31% 0.0137 285.7)"
+          }
+        }
+      },
+      "42": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2941,
+            0.2941,
+            0.3294
+          ],
+          "hex": "#4b4b54"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(41.62% 0.0148 285.7)"
+          }
+        }
+      },
+      "48": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3529,
+            0.3608,
+            0.3961
+          ],
+          "hex": "#5a5c65"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(47.62% 0.0146 275.8)"
+          }
+        }
+      },
+      "52": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4,
+            0.4078,
+            0.4431
+          ],
+          "hex": "#666871"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(51.86% 0.0143 275.9)"
+          }
+        }
+      },
+      "56": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4471,
+            0.451,
+            0.4902
+          ],
+          "hex": "#72737d"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(55.80% 0.0154 281.3)"
+          }
+        }
+      },
+      "63": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5294,
+            0.5333,
+            0.5686
+          ],
+          "hex": "#878891"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(62.88% 0.0134 280.9)"
+          }
+        }
+      },
+      "67": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5725,
+            0.5765,
+            0.6157
+          ],
+          "hex": "#92939d"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(66.56% 0.0147 281.4)"
+          }
+        }
+      },
+      "73": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.651,
+            0.6549,
+            0.6902
+          ],
+          "hex": "#a6a7b0"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(73.04% 0.0129 281.0)"
+          }
+        }
+      },
+      "74": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6588,
+            0.6627,
+            0.6902
+          ],
+          "hex": "#a8a9b0"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(73.62% 0.0101 279.6)"
+          }
+        }
+      },
+      "84": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7882,
+            0.7882,
+            0.8157
+          ],
+          "hex": "#c9c9d0"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(83.80% 0.0096 286.2)"
+          }
+        }
+      },
+      "90": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8706,
+            0.8706,
+            0.8902
+          ],
+          "hex": "#dedee3"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(90.20% 0.0068 286.3)"
+          }
+        }
+      },
+      "92": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8941,
+            0.8941,
+            0.9098
+          ],
+          "hex": "#e4e4e8"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(92.00% 0.0054 286.3)"
+          }
+        }
+      },
+      "93": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.902,
+            0.9059,
+            0.9176
+          ],
+          "hex": "#e6e7ea"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(92.81% 0.0042 271.4)"
+          }
+        }
+      },
+      "94": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9255,
+            0.9255,
+            0.9412
+          ],
+          "hex": "#ececf0"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(94.42% 0.0053 286.3)"
+          }
+        }
+      },
+      "95": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9373,
+            0.9373,
+            0.949
+          ],
+          "hex": "#efeff2"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(95.30% 0.0040 286.3)"
+          }
+        }
+      },
+      "96": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9412,
+            0.9412,
+            0.949
+          ],
+          "hex": "#f0f0f2"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(95.57% 0.0027 286.3)"
+          }
+        }
+      },
+      "97": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9569,
+            0.9569,
+            0.9647
+          ],
+          "hex": "#f4f4f6"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(96.77% 0.0027 286.4)"
+          }
+        }
+      },
+      "99": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9804,
+            0.9804,
+            0.9843
+          ],
+          "hex": "#fafafb"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(98.54% 0.0013 286.4)"
+          }
+        }
+      },
+      "100": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "hex": "#ffffff"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(100.00% 0.0000 89.9)"
+          }
+        }
+      },
+      "96a": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.949,
+            0.949,
+            0.9569
+          ],
+          "hex": "#f2f2f4"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(96.17% 0.0027 286.3)"
+          }
+        }
+      },
+      "96c": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9843,
+            0.9451,
+            0.8784
+          ],
+          "hex": "#fbf1e0"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(96.14% 0.0249 81.1)"
+          }
+        }
+      },
+      "96b": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9098,
+            0.9569,
+            0.9294
+          ],
+          "hex": "#e8f4ed"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(95.62% 0.0157 160.6)"
+          }
+        }
+      },
+      "95b": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9137,
+            0.9451,
+            0.9804
+          ],
+          "hex": "#e9f1fa"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(95.47% 0.0148 251.2)"
+          }
+        }
+      },
+      "95a": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9882,
+            0.9216,
+            0.9137
+          ],
+          "hex": "#fcebe9"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(95.30% 0.0187 25.6)"
+          }
+        }
+      },
+      "95c": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9412,
+            0.9216,
+            0.9804
+          ],
+          "hex": "#f0ebfa"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(94.83% 0.0207 301.1)"
+          }
+        }
+      },
+      "90a": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8627,
+            0.8627,
+            0.8863
+          ],
+          "hex": "#dcdce2"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(89.62% 0.0081 286.2)"
+          }
+        }
+      },
+      "63a": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5255,
+            0.5333,
+            0.5608
+          ],
+          "hex": "#86888f"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(62.73% 0.0107 273.3)"
+          }
+        }
+      },
+      "27a": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.149,
+            0.1529,
+            0.1765
+          ],
+          "hex": "#26272d"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(27.42% 0.0111 278.1)"
+          }
+        }
+      },
+      "21a": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0941,
+            0.098,
+            0.1098
+          ],
+          "hex": "#18191c"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(21.36% 0.0061 271.1)"
+          }
+        }
+      }
+    },
+    "red": {
+      "26": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2,
+            0.1176,
+            0.1098
+          ],
+          "hex": "#331e1c"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(26.17% 0.0334 25.5)"
+          }
+        }
+      },
+      "38": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3569,
+            0.2118,
+            0.1882
+          ],
+          "hex": "#5b3630"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(37.63% 0.0546 29.8)"
+          }
+        }
+      },
+      "49": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6392,
+            0.2039,
+            0.1686
+          ],
+          "hex": "#a3342b"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(48.79% 0.1480 28.4)"
+          }
+        }
+      },
+      "58": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7686,
+            0.3255,
+            0.1216
+          ],
+          "hex": "#c4531f"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(58.09% 0.1576 42.1)"
+          }
+        }
+      },
+      "66": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.851,
+            0.3765,
+            0.6039
+          ],
+          "hex": "#d9609a"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(65.51% 0.1636 352.6)"
+          }
+        }
+      },
+      "67": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8784,
+            0.4392,
+            0.2275
+          ],
+          "hex": "#e0703a"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(66.72% 0.1552 44.4)"
+          }
+        }
+      },
+      "75": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9098,
+            0.5765,
+            0.5451
+          ],
+          "hex": "#e8938b"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(74.80% 0.1043 25.7)"
+          }
+        }
+      },
+      "87": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9412,
+            0.7961,
+            0.7765
+          ],
+          "hex": "#f0cbc6"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(87.23% 0.0426 27.0)"
+          }
+        }
+      },
+      "58a": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7608,
+            0.2784,
+            0.498
+          ],
+          "hex": "#c2477f"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(58.13% 0.1663 355.3)"
+          }
+        }
+      }
+    },
+    "amber": {
+      "40": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3333,
+            0.2627,
+            0.1647
+          ],
+          "hex": "#55432a"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(39.54% 0.0457 74.9)"
+          }
+        }
+      },
+      "51": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5412,
+            0.3529,
+            0.0706
+          ],
+          "hex": "#8a5a12"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(50.85% 0.1025 70.8)"
+          }
+        }
+      },
+      "56": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6039,
+            0.4196,
+            0
+          ],
+          "hex": "#9a6b00"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(56.22% 0.1171 78.3)"
+          }
+        }
+      },
+      "65": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7098,
+            0.5373,
+            0
+          ],
+          "hex": "#b58900"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(65.45% 0.1340 85.7)"
+          }
+        }
+      },
+      "79": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8784,
+            0.6941,
+            0.4118
+          ],
+          "hex": "#e0b169"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(78.79% 0.1054 76.9)"
+          }
+        }
+      },
+      "88": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9255,
+            0.8392,
+            0.6824
+          ],
+          "hex": "#ecd6ae"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(88.42% 0.0580 82.4)"
+          }
+        }
+      }
+    },
+    "lime": {
+      "54": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3098,
+            0.4902,
+            0.0706
+          ],
+          "hex": "#4f7d12"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(53.62% 0.1395 131.3)"
+          }
+        }
+      },
+      "66": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4353,
+            0.6471,
+            0.2275
+          ],
+          "hex": "#6fa53a"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(66.17% 0.1495 132.1)"
+          }
+        }
+      }
+    },
+    "green": {
+      "28": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0863,
+            0.1882,
+            0.1216
+          ],
+          "hex": "#16301f"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(28.26% 0.0451 153.8)"
+          }
+        }
+      },
+      "40": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1765,
+            0.3137,
+            0.2275
+          ],
+          "hex": "#2d503a"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(39.76% 0.0555 155.3)"
+          }
+        }
+      },
+      "47": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1098,
+            0.4196,
+            0.2941
+          ],
+          "hex": "#1c6b4b"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(47.19% 0.0917 161.8)"
+          }
+        }
+      },
+      "56": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0588,
+            0.5412,
+            0.4
+          ],
+          "hex": "#0f8a66"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(56.33% 0.1134 166.1)"
+          }
+        }
+      },
+      "65": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1647,
+            0.6471,
+            0.4941
+          ],
+          "hex": "#2aa57e"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(64.62% 0.1209 166.8)"
+          }
+        }
+      },
+      "77": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4745,
+            0.7843,
+            0.6235
+          ],
+          "hex": "#79c89f"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(77.03% 0.0986 160.2)"
+          }
+        }
+      },
+      "88": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7608,
+            0.8784,
+            0.8157
+          ],
+          "hex": "#c2e0d0"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(88.03% 0.0385 162.3)"
+          }
+        }
+      }
+    },
+    "cyan": {
+      "54": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0.4784,
+            0.6196
+          ],
+          "hex": "#007a9e"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(54.07% 0.1047 227.3)"
+          }
+        }
+      },
+      "67": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1843,
+            0.6392,
+            0.7608
+          ],
+          "hex": "#2fa3c2"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(66.59% 0.1086 220.1)"
+          }
+        }
+      }
+    },
+    "blue": {
+      "26": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.102,
+            0.149,
+            0.2078
+          ],
+          "hex": "#1a2635"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(26.48% 0.0329 254.4)"
+          }
+        }
+      },
+      "39": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2,
+            0.2745,
+            0.3686
+          ],
+          "hex": "#33465e"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(38.88% 0.0477 254.6)"
+          }
+        }
+      },
+      "47": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1647,
+            0.3647,
+            0.5725
+          ],
+          "hex": "#2a5d92"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(47.00% 0.1022 251.6)"
+          }
+        }
+      },
+      "55": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1647,
+            0.4353,
+            0.7882
+          ],
+          "hex": "#2a6fc9"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(54.68% 0.1558 256.7)"
+          }
+        }
+      },
+      "67": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3569,
+            0.5843,
+            0.902
+          ],
+          "hex": "#5b95e6"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(66.64% 0.1357 257.0)"
+          }
+        }
+      },
+      "77": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5608,
+            0.7216,
+            0.8902
+          ],
+          "hex": "#8fb8e3"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(76.85% 0.0761 250.0)"
+          }
+        }
+      },
+      "89": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7843,
+            0.8627,
+            0.9412
+          ],
+          "hex": "#c8dcf0"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(88.58% 0.0350 248.2)"
+          }
+        }
+      }
+    },
+    "indigo": {
+      "53": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3804,
+            0.3882,
+            0.6353
+          ],
+          "hex": "#6163a2"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(52.61% 0.0983 281.1)"
+          }
+        }
+      },
+      "66": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5451,
+            0.5569,
+            0.7608
+          ],
+          "hex": "#8b8ec2"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(66.38% 0.0770 281.5)"
+          }
+        }
+      }
+    },
+    "violet": {
+      "26": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1451,
+            0.1216,
+            0.2118
+          ],
+          "hex": "#251f36"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(25.76% 0.0430 295.2)"
+          }
+        }
+      },
+      "36": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2549,
+            0.2118,
+            0.3686
+          ],
+          "hex": "#41365e"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(36.34% 0.0685 295.4)"
+          }
+        }
+      },
+      "49": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3922,
+            0.2784,
+            0.7216
+          ],
+          "hex": "#6447b8"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(49.13% 0.1702 290.6)"
+          }
+        }
+      },
+      "52": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4157,
+            0.3098,
+            0.7686
+          ],
+          "hex": "#6a4fc4"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(51.86% 0.1746 289.5)"
+          }
+        }
+      },
+      "67": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5843,
+            0.502,
+            0.9176
+          ],
+          "hex": "#9580ea"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(66.52% 0.1537 290.7)"
+          }
+        }
+      },
+      "77": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7255,
+            0.651,
+            0.9333
+          ],
+          "hex": "#b9a6ee"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(76.75% 0.1031 296.0)"
+          }
+        }
+      },
+      "87": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.851,
+            0.8118,
+            0.9529
+          ],
+          "hex": "#d9cff3"
+        },
+        "$extensions": {
+          "dev.iluisa": {
+            "oklch": "oklch(87.38% 0.0502 298.1)"
+          }
+        }
+      }
+    }
+  }
+}

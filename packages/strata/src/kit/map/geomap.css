@@ -1,0 +1,465 @@
+/* GeoMap: plain CSS on the kit's tokens, in the kit's components layer (no
+   utility classes; parts are named with data attributes). The engine's own
+   stylesheet is not needed: its controls and popups are not used, and the
+   few rules its canvas relies on are here. */
+@layer strata.components {
+  /* `--strata-geomap-css` tells the map this sheet is loaded (`setup.ts`); development says so when it is not. */
+  [data-geomap="root"] { position: relative; margin: 0; min-width: 0; --strata-geomap-css: 1; }
+  /* The hidden words' box takes no room. */
+  [data-geomap="root"] [data-geomap-part="said"] { height: 0; overflow: hidden; }
+  [data-geomap="root"] [data-geomap-part="head"] {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.5rem;
+  }
+  /* The head's controls in one row at its right: the app's ⋯ (and, while the map cannot be drawn, Follow and Find). */
+  [data-geomap="root"] [data-geomap-part="tools"] {
+    display: flex; align-items: center; gap: 0.5rem; margin-left: auto; min-width: 0;
+  }
+  [data-geomap="root"] [data-geomap-part="tools"]:empty { display: none; }
+  [data-geomap="root"] [data-geomap-part="follow"] { flex: none; max-width: 16rem; gap: 0.375rem; }
+  [data-geomap="root"] [data-geomap-part="follow-name"] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-geomap="root"] [data-geomap-part="follow-x"] { flex: none; }
+  [data-geomap="root"] [data-geomap-part="tools"] [data-geomap-part="find"] { flex: 0 1 16rem; min-width: 9rem; }
+  [data-geomap="root"] [data-geomap-part="more"] { flex: none; }
+  [data-geomap="root"] [data-geomap-part="title"] {
+    margin: 0; font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; color: var(--fg);
+  }
+  [data-geomap="root"] [data-geomap-part="hidden"] {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+  [data-geomap="root"] [data-geomap-part="placeholder"] {
+    height: var(--geomap-h, 24rem); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+    background: var(--bg-sunken);
+  }
+
+  /* The frame, the engine's box, its canvas. */
+  [data-geomap-part="frame"] {
+    position: relative; height: var(--geomap-h, 24rem); overflow: hidden;
+    border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-surface);
+    container: geomap-frame / size;
+  }
+  [data-geomap-part="engine"] { position: absolute; inset: 0; }
+  [data-geomap-part="engine"] .maplibregl-canvas-container,
+  [data-geomap-part="engine"] .maplibregl-canvas { position: absolute; left: 0; top: 0; }
+  [data-geomap-part="engine"] .maplibregl-canvas:focus-visible { outline-offset: -2px; }
+  [data-geomap-part="engine"] .maplibregl-canvas-container.maplibregl-interactive { cursor: grab; }
+
+  /* The features in view, as named buttons over the canvas. */
+  [data-geomap-part="features"] { position: absolute; inset: 0; pointer-events: none; }
+  [data-geomap-part="feature"],
+  [data-geomap-part="cluster"] {
+    position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 24px; min-height: 24px; padding: 0 0.25rem; margin: 0;
+    border: 0; border-radius: 9999px; background: transparent; color: var(--fg);
+    font: 600 0.75rem/1 var(--font-sans); font-variant-numeric: tabular-nums; cursor: pointer;
+  }
+  [data-geomap-part="feature"][aria-pressed="true"] { box-shadow: 0 0 0 2px var(--fg); }
+  /* A marker's name beside it, where it fits (the map places them; each button already carries the name). */
+  [data-geomap-part="label"] {
+    position: absolute; transform: translate(9px, -50%); pointer-events: none; white-space: nowrap;
+    font: 500 0.75rem/1rem var(--font-sans); color: var(--fg);
+    text-shadow: 0 0 2px var(--bg-surface), 0 0 2px var(--bg-surface), 0 0 3px var(--bg-surface);
+  }
+  /* Past the chosen or followed ring (LABEL_GAP_RING_PX). */
+  [data-geomap-part="label"][data-geomap-label-ring] { transform: translate(15px, -50%); }
+  /* While following, the other names step back with their markers (0.35 there; 0.6 keeps the text legible). */
+  [data-geomap-part="label"][data-geomap-label-dim] { opacity: 0.6; }
+  [data-geomap-part="note"] {
+    margin: 0; padding: 0.25rem 0.5rem; pointer-events: auto; max-width: 100%;
+    border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-raised);
+    font-size: 0.75rem; line-height: 1rem; color: var(--fg-muted);
+  }
+
+  /* The controls, for anyone who cannot drag. A slim column at the bottom right: with 3D the 3D
+     toggle and the compass (turn left and right beside it, shown like the pans), then zoom to fit,
+     then zoom in and out as one pill. Quiet: raised buttons, a soft shadow, no ring. */
+  [data-geomap-part="pad"] { position: absolute; inset: 0; pointer-events: none; }
+  [data-geomap-part="column"] {
+    position: absolute; right: 0.5rem; bottom: 0.5rem;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 0.375rem;
+  }
+  [data-geomap-part="pad"] button, [data-geomap-part="fullscreen"] {
+    display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; margin: 0;
+    border: 0; border-radius: var(--radius-md); background: var(--bg-raised); box-shadow: var(--shadow-raised);
+    color: var(--fg-muted); cursor: pointer; pointer-events: auto;
+    font: 600 0.6875rem/1 var(--font-sans);
+  }
+  [data-geomap-part="pad"] button:hover, [data-geomap-part="fullscreen"]:hover { color: var(--fg); background: var(--bg-surface); }
+  [data-geomap-part="pad"] button:focus-visible, [data-geomap-part="fullscreen"]:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+  [data-geomap-part="zoom"] {
+    display: flex; flex-direction: column; border-radius: var(--radius-md); box-shadow: var(--shadow-raised); background: var(--bg-raised);
+  }
+  [data-geomap-part="zoom"] button { box-shadow: none; background: transparent; }
+  [data-geomap-part="zoom"] button:first-child { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  [data-geomap-part="zoom"] button:last-child { border-top-left-radius: 0; border-top-right-radius: 0; border-top: 1px solid var(--border-subtle); }
+  /* Above the fills below, hover included (0,4,0 over 0,3,2). */
+  [data-geomap-part="pad"] [data-geomap-part="column"] [data-geomap-pad="tilt"][aria-pressed="true"] { color: var(--bg-raised) !important; background-color: var(--fg) !important; }
+  /* On the Tailwind adapter path the app's preflight is unlayered and sets every button transparent with an
+     inherited colour and font, which outranks this layer; the fills, colours and the label's type are kept
+     with !important (an app's own !important still wins). */
+  [data-geomap-part="pad"] button:not([data-geomap-part="zoom"] button), [data-geomap-part="fullscreen"] { background-color: var(--bg-raised) !important; }
+  [data-geomap-part="pad"] button, [data-geomap-part="fullscreen"] { color: var(--fg-muted) !important; font: 600 0.6875rem/1 var(--font-sans) !important; }
+  [data-geomap-part="pad"] button:hover, [data-geomap-part="fullscreen"]:hover { color: var(--fg) !important; }
+  [data-geomap-part="pad"] button:not([data-geomap-part="zoom"] button):hover, [data-geomap-part="fullscreen"]:hover { background-color: var(--bg-surface) !important; }
+  [data-geomap-part="zoom"] button:hover { background-color: var(--bg-surface) !important; }
+  /* A short tile keeps Full screen only (the full map has every control); zoom by wheel or pinch meanwhile. */
+  @container geomap-frame (max-height: 12rem) {
+    [data-geomap-part="column"] { display: none; }
+  }
+  [data-geomap-pad="compass"] { touch-action: none; }
+  [data-geomap-pad="compass"] svg { transition: transform 150ms ease-out; }
+  [data-geomap-part="compass-row"] { position: relative; }
+  [data-geomap-part="turns"] {
+    position: absolute; right: calc(100% + 0.375rem); top: 0; display: flex; gap: 0.25rem;
+  }
+  /* The pans, at the middle of each edge. */
+  [data-geomap-pad="north"] { position: absolute; top: 0.5rem; left: 50%; transform: translateX(-50%); }
+  [data-geomap-pad="south"] { position: absolute; bottom: 0.5rem; left: 50%; transform: translateX(-50%); }
+  [data-geomap-pad="west"] { position: absolute; left: 0.5rem; top: 50%; transform: translateY(-50%); }
+  [data-geomap-pad="east"] { position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); }
+  /* A short frame: east sits beside the column, not over it. */
+  @container geomap-frame (max-height: 20rem) {
+    [data-geomap-pad-3d] [data-geomap-pad="east"] { right: calc(28px + 1.25rem); }
+  }
+  /* The pans are out of sight until the pointer is on one or keyboard focus reaches it (always shown on a touch
+     screen), so the map carries no pan pad; the turns show with the compass. Hidden, they still take focus. */
+  [data-geomap-pad-edge], [data-geomap-part="turns"] > button { opacity: 0; transition: opacity 120ms ease-out; }
+  [data-geomap-part="turns"] > button { pointer-events: none; }
+  [data-geomap-pad-edge]:hover, [data-geomap-pad-edge]:focus-visible,
+  [data-geomap-part="compass-row"]:hover [data-geomap-part="turns"] > button,
+  [data-geomap-part="compass-row"]:focus-within [data-geomap-part="turns"] > button { opacity: 1; pointer-events: auto; }
+  @media (hover: none) {
+    [data-geomap-pad-edge], [data-geomap-part="turns"] > button { opacity: 1; pointer-events: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-geomap-pad-edge], [data-geomap-part="turns"] > button, [data-geomap-pad="compass"] svg { transition: none; }
+  }
+  /* Full screen: its own button at the top right. */
+  [data-geomap-part="fullscreen"] { position: absolute; top: 0.5rem; right: 0.5rem; }
+  /* In full screen the figure covers the window; the frame takes the height the head and key leave. */
+  [data-geomap="root"][data-geomap-full] {
+    position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column;
+    padding: 1rem 1.5rem; background: var(--bg-canvas); overflow: auto;
+  }
+  [data-geomap-full] [data-geomap-part="canvas-root"] { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+  [data-geomap-full] [data-geomap-part="frame"] { flex: 1 1 auto; height: auto; min-height: 12rem; }
+
+  /* The layout, as named regions of the frame (the docs list them):
+     - left column (`dock`), top to bottom: search (`find`), Follow, time, the data's state (`status`), the chosen
+       feature's `card`; at its foot (`dock-foot`) the count note and the `key`. One flex column up to the frame's
+       middle less half a pan, so its parts never collide: the card gives way (scrolls) first.
+     - top right: Full screen. Bottom right: the controls (`column`), with the `attribution` under them.
+     First in the DOM, so Tab reaches the search, card and key before the map and its controls; above the
+     features' names. */
+  [data-geomap-part="dock"] {
+    position: absolute; top: 0; left: 0; bottom: 0; z-index: 2; width: calc(50cqw - 14px); box-sizing: border-box; padding: 0.5rem;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 0.375rem; min-height: 0; pointer-events: none;
+    --geomap-card-w: min(20rem, calc(50cqw - 14px - 1rem));
+  }
+  [data-geomap-part="dock-foot"] {
+    margin-top: auto; flex: 0 100 auto; min-height: 0; max-width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 0.375rem;
+  }
+  [data-geomap-part="dock"] > [data-geomap-part="follow"] { pointer-events: auto; max-width: var(--geomap-card-w); }
+  [data-geomap-part="frame"] [data-geomap-part="dock"] > [data-geomap-part="time"] {
+    pointer-events: auto; width: var(--geomap-card-w); box-sizing: border-box; margin: 0; padding: 0.375rem 0.625rem; gap: 0.5rem;
+    border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-raised); box-shadow: var(--shadow-raised);
+  }
+  [data-geomap-part="dock"] > [data-geomap-part="time"] [data-geomap-part="time-label"] { min-width: 4.5rem; font-size: 0.75rem; }
+
+  /* The search: a quiet field with a magnifier; its results drop under it, inside the frame. */
+  [data-geomap-part="find"] { position: relative; flex: none; width: var(--geomap-card-w); pointer-events: auto; }
+  [data-geomap-part="find-field"] {
+    display: flex; align-items: center; gap: 0.375rem; height: 2.25rem; box-sizing: border-box; padding: 0 0.25rem 0 0.625rem;
+    border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-raised); box-shadow: var(--shadow-raised);
+    color: var(--fg-muted);
+  }
+  [data-geomap-part="find-field"]:focus-within { border-color: var(--border-strong); outline: 2px solid var(--fg); outline-offset: 1px; }
+  [data-geomap-part="find-field"] > svg { flex: none; }
+  [data-geomap-part="find-field"] input {
+    flex: 1 1 auto; min-width: 0; height: 100%; padding: 0; margin: 0; border: 0; outline: none !important; box-shadow: none !important; background: transparent !important;
+    font: 400 0.8125rem/1.25rem var(--font-sans) !important; color: var(--fg) !important;
+  }
+  [data-geomap-part="find-field"] input::placeholder { color: var(--fg-muted); opacity: 1; }
+  [data-geomap-part="find-clear"], [data-geomap-part="find-open"] {
+    display: inline-flex; align-items: center; justify-content: center; flex: none; padding: 0; margin: 0; border: 0; cursor: pointer;
+    border-radius: var(--radius-md); color: var(--fg-muted) !important;
+  }
+  [data-geomap-part="find-clear"] { width: 28px; height: 28px; background-color: transparent !important; }
+  [data-geomap-part="find-clear"]:hover { color: var(--fg) !important; background-color: var(--bg-surface) !important; }
+  [data-geomap-part="find-clear"]:focus-visible, [data-geomap-part="find-open"]:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+  /* A small map: a search button (the size of the controls) that opens the field. */
+  [data-geomap-part="find-open"] { display: none; width: 28px; height: 28px; background-color: var(--bg-raised) !important; box-shadow: var(--shadow-raised); }
+  [data-geomap-part="find-open"]:hover { color: var(--fg) !important; background-color: var(--bg-surface) !important; }
+  @container geomap-frame (max-width: 24rem) {
+    [data-geomap-part="find"]:not([data-geomap-find-open]) { width: auto; }
+    [data-geomap-part="find"]:not([data-geomap-find-open]) [data-geomap-part="find-open"] { display: inline-flex; }
+    [data-geomap-part="find"]:not([data-geomap-find-open]) [data-geomap-part="find-field"] { display: none; }
+  }
+  @container geomap-frame (max-height: 12rem) {
+    [data-geomap-part="find"]:not([data-geomap-find-open]) { width: auto; }
+    [data-geomap-part="find"]:not([data-geomap-find-open]) [data-geomap-part="find-open"] { display: inline-flex; }
+    [data-geomap-part="find"]:not([data-geomap-find-open]) [data-geomap-part="find-field"] { display: none; }
+  }
+  [data-geomap-part="find-results"] {
+    position: absolute; top: calc(100% + 0.25rem); left: 0; right: 0; z-index: 1; max-height: calc(100cqh - 3.75rem); overflow-y: auto;
+    border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-raised); box-shadow: var(--shadow-raised);
+  }
+  [data-geomap-part="find-results"][hidden] { display: none; }
+  [data-geomap-part="find-results"] ul { margin: 0; padding: 0.25rem 0; list-style: none; }
+  [data-geomap-part="find-results"] ul:empty { display: none; }
+  [data-geomap-part="find-results"] li { display: flex; flex-direction: column; padding: 0.375rem 0.75rem; cursor: pointer; }
+  [data-geomap-part="find-results"] li[data-active] { background: var(--bg-surface); }
+  [data-geomap-find="label"] { font-size: 0.8125rem; line-height: 1.25rem; color: var(--fg); }
+  [data-geomap-find="sublabel"] {
+    font-size: 0.75rem; line-height: 1rem; color: var(--fg-muted); font-variant-numeric: tabular-nums;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  [data-geomap-find="state"], [data-geomap-find="note"] { margin: 0; padding: 0.5rem 0.75rem; font-size: 0.75rem; line-height: 1rem; color: var(--fg-muted); }
+  [data-geomap-find="note"] { border-top: 1px solid var(--border-subtle); }
+  /* While the results are open they cover the card (search, then result, then card). */
+
+  /* The key: a button that folds it, the layers' keys and the rows with no location under it. */
+  [data-geomap-part="key"] {
+    display: flex; flex-direction: column; min-height: 0; max-width: var(--geomap-card-w); pointer-events: auto;
+    border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-raised); box-shadow: var(--shadow-raised);
+  }
+  [data-geomap-part="key-toggle"] {
+    display: inline-flex; align-items: center; gap: 0.375rem; flex: none; align-self: flex-start; height: 2rem; padding: 0 0.75rem !important; margin: 0;
+    border: 0; border-radius: var(--radius-lg); cursor: pointer; background-color: transparent !important;
+    font: 600 0.75rem/1 var(--font-sans) !important; color: var(--fg) !important;
+  }
+  [data-geomap-part="key-toggle"]:hover { color: var(--fg) !important; background-color: var(--bg-surface) !important; }
+  [data-geomap-part="key-toggle"]:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+  /* The panel gives way before the card (it shrinks first), and scrolls inside itself with a shadow at the edge
+     that has more (the covers travel with the content, the shadows stay with the box). */
+  [data-geomap-part="key-body"] {
+    min-height: 0; overflow: auto; padding: 0.25rem 0.75rem 0.75rem; overscroll-behavior: contain;
+    background:
+      linear-gradient(var(--bg-raised) 30%, transparent) center top / 100% 1.25rem no-repeat local,
+      linear-gradient(transparent, var(--bg-raised) 70%) center bottom / 100% 1.25rem no-repeat local,
+      radial-gradient(farthest-side at 50% 0, color-mix(in srgb, var(--fg) 16%, transparent), transparent) center top / 100% 0.5rem no-repeat scroll,
+      radial-gradient(farthest-side at 50% 100%, color-mix(in srgb, var(--fg) 16%, transparent), transparent) center bottom / 100% 0.5rem no-repeat scroll;
+    background-color: var(--bg-raised);
+  }
+  [data-geomap-part="key-body"][hidden] { display: none; }
+  /* The key's grid (KeyValues' rhythm): 4px between rows of a group, 8px between groups, 12px padding; in a
+     group a title on its own line, then one row per step: swatch, label, and the count right-aligned in one
+     tabular column that lines up with the layers' counts. The swatch column is the widest swatch (the 28px line), so
+     every key's labels share one start. The toggle's padding needs !important: the page's button reset is unlayered. */
+  [data-geomap-part="key"] [data-geomap-part="legend"] ul {
+    display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; column-gap: 0.5rem; row-gap: 0.25rem; align-items: center;
+    margin: 0.5rem 0 0;
+  }
+  [data-geomap-part="key"] [data-geomap-part="legend"] ul:first-child { margin-top: 0; }
+  [data-geomap-part="key"] [data-geomap-part="legend"] li { display: contents; }
+  [data-geomap-part="key"] [data-geomap-part="legend"] li > svg { grid-column: 1; justify-self: start; }
+  [data-geomap-part="key"] [data-geomap-part="legend"] li > span:not([data-geomap-part="count"]) { grid-column: 2; min-width: 0; }
+  [data-geomap-part="key"] [data-geomap-part="legend"] li > [data-geomap-part="count"] { grid-column: 3; text-align: right; }
+  [data-geomap-part="key"] [data-geomap-part="legend"] li[data-legend-title] { display: block; grid-column: 1 / -1; }
+  [data-geomap-part="key"] [data-geomap-part="legend"] li[data-legend-note] { display: flex; justify-content: space-between; gap: 0.5rem; grid-column: 2 / -1; }
+  [data-geomap-part="key"] [data-geomap-part="legend"] li[data-legend-heat] { display: flex; align-items: center; gap: 0.375rem; grid-column: 1 / -1; }
+  [data-geomap-part="key"] [data-geomap-part="key-body"] > :first-child { margin-top: 0; }
+  [data-geomap="root"] [data-geomap-part="key"] [data-geomap-part="unplaced"] { margin-top: 0.5rem; }
+  [data-geomap="root"] [data-geomap-part="key"] [data-geomap-part="unplaced"] ul { flex-direction: column; flex-wrap: nowrap; gap: 0.25rem; }
+  /* Layers: a checkbox row per layer (name, count in view), its key under it while shown. */
+  [data-geomap-part="layer-list"] { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+  [data-geomap-part="layer-list"] > li { display: flex; flex-direction: column; gap: 0.25rem; }
+  [data-geomap-part="layer-row"] {
+    display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; column-gap: 0.5rem; min-height: 24px; cursor: pointer;
+    font-size: 0.75rem; line-height: 1rem; font-weight: 600; color: var(--fg);
+  }
+  [data-geomap-part="layer-row"] input { flex: none; width: 14px; height: 14px; margin: 0; accent-color: var(--fg); cursor: pointer; }
+  [data-geomap-part="layer-row"] input:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  [data-geomap-part="layer-name"] { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-geomap-part="layer-row"] [data-geomap-part="count"] { grid-column: 3; text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; color: var(--fg-muted); }
+  [data-geomap-layer-hidden] [data-geomap-part="layer-name"] { color: var(--fg-muted); font-weight: 500; }
+  /* A layer's key starts where its name does (the 14px checkbox and the 8px gap). */
+  [data-geomap-part="layer-list"] [data-geomap-part="legend"] { padding-left: calc(14px + 0.5rem); }
+
+  /* The credits: small text in the bottom-right corner, under the controls (MapLibre's place). */
+  [data-geomap-part="frame"] [data-geomap-part="attribution"] {
+    position: absolute; right: 0; bottom: 0; z-index: 2; max-width: calc(50cqw - 1.5rem); margin: 0; padding: 0 0.375rem;
+    border-top-left-radius: var(--radius-md); background: var(--bg-raised); opacity: 0.85;
+    font-size: 0.625rem; line-height: 1rem; color: var(--fg-muted); text-align: right;
+  }
+  [data-geomap-credits] [data-geomap-part="column"] { bottom: 1.5rem; }
+  [data-geomap-part="status"] {
+    flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; max-width: 100%; pointer-events: none;
+  }
+  [data-geomap-part="chips"] { display: contents; }
+  /* At most to the frame's middle less half a pan button, so a long chip never runs under Pan north. */
+  [data-geomap-chip] {
+    display: inline-flex; align-items: center; gap: 0.5rem; pointer-events: auto; max-width: min(100%, calc(50cqw - 14px - 1rem));
+    font-size: 0.75rem; line-height: 1rem; color: var(--fg-muted);
+  }
+  [data-geomap-chip="error"], [data-geomap-chip="stale"], [data-geomap-chip="zoom"]:not(:has(button)) {
+    padding: 0.25rem 0.25rem 0.25rem 0.5rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-raised);
+  }
+  [data-geomap-chip="stale"], [data-geomap-chip="zoom"]:not(:has(button)) { padding-right: 0.5rem; }
+  [data-geomap-chip="error"] { border-color: var(--color-danger-border); color: var(--fg); }
+  /* Across the whole frame's top (the dock is at its left edge; the frame clips it). */
+  [data-geomap-part="loading-bar"] {
+    position: absolute; top: 0; left: 0; width: 100cqw; height: 2px; overflow: hidden; background: var(--border-subtle);
+  }
+  [data-geomap-chip="missing"] {
+    padding: 0.25rem 0.25rem 0.25rem 0.5rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-raised); color: var(--fg);
+  }
+
+  /* The chosen feature's card: docked, not a popup over the point (the ring and name mark the point). */
+  [data-geomap-part="card"] {
+    position: relative; flex: 0 1 auto; min-height: 0; overflow: auto; width: var(--geomap-card-w); box-sizing: border-box;
+    padding: 0.625rem 2.25rem 0.75rem 0.75rem; pointer-events: auto;
+    border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-raised); box-shadow: var(--shadow-raised);
+    font-size: 0.8125rem; line-height: 1.25rem; color: var(--fg);
+  }
+  [data-geomap-part="card"]:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+  [data-geomap-part="card-close"] {
+    position: absolute; top: 0.375rem; right: 0.375rem; display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; padding: 0; margin: 0; border: 0; border-radius: var(--radius-md); cursor: pointer;
+    background-color: transparent !important; color: var(--fg-muted) !important;
+  }
+  [data-geomap-part="card-close"]:hover { background-color: var(--bg-surface) !important; color: var(--fg) !important; }
+  [data-geomap-part="card-close"]:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+  [data-geomap-card="title"] { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  [data-geomap-card="layer"], [data-geomap-card="finding"] { margin: 0; font-size: 0.75rem; line-height: 1rem; color: var(--fg-muted); }
+  [data-geomap-card="facts"] { margin: 0.5rem 0 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+  [data-geomap-card="actions"] { margin-top: 0.625rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+  /* Beside an open card, the west pan sits just past it, not under it. */
+  [data-geomap-part="frame"][data-geomap-card] [data-geomap-pad="west"] { left: calc(min(20rem, calc(50cqw - 14px - 1rem)) + 1rem); }
+  /* A narrow map: the card is a sheet along the bottom, above the south pan and clear of the column. */
+  @container geomap-frame (max-width: 32rem) {
+    [data-geomap-part="dock"] { width: calc(100cqw - 28px - 1rem); --geomap-card-w: 100%; }
+    [data-geomap-part="dock"] [data-geomap-part="status"] { max-width: calc(50cqw - 14px - 1rem); }
+    [data-geomap-part="card"] { width: 100%; margin-top: auto; max-height: 55cqh; }
+    [data-geomap-part="card"] ~ [data-geomap-part="dock-foot"] { margin-top: 0; }
+    [data-geomap-part="frame"][data-geomap-card] [data-geomap-pad="west"] { left: 0.5rem; top: 30%; }
+  }
+  /* The click the chooser opened from, marked while it is open. */
+  [data-geomap-part="spot"] {
+    position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 9999px; pointer-events: none;
+    border: 2px solid var(--fg); box-shadow: 0 0 0 2px var(--bg-surface);
+  }
+  [data-geomap-part="loading-bar"]::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 30%; background: var(--fg-muted);
+    animation: geomap-loading 1.2s ease-in-out infinite;
+  }
+  @keyframes geomap-loading { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+  @media (prefers-reduced-motion: reduce) {
+    [data-geomap-part="loading-bar"]::after { animation: none; width: 100%; opacity: 0.6; }
+  }
+
+  /* The time bar (recorded tracks, point events): a strip along the frame's bottom edge; the map, the dock,
+     the controls and the credits sit above it, so nothing collides with it. */
+  [data-geomap-part="frame"][data-geomap-timebar] { --geomap-bar-h: 3rem; }
+  [data-geomap-timebar] > [data-geomap-part="engine"],
+  [data-geomap-timebar] > [data-geomap-part="features"],
+  [data-geomap-timebar] > [data-geomap-part="pad"] { bottom: var(--geomap-bar-h); }
+  [data-geomap-timebar] > [data-geomap-part="dock"] { bottom: var(--geomap-bar-h); }
+  [data-geomap-part="frame"][data-geomap-timebar] > [data-geomap-part="attribution"] { bottom: var(--geomap-bar-h); }
+  [data-geomap-part="timebar"] {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; height: var(--geomap-bar-h); box-sizing: border-box;
+    display: flex; align-items: center; gap: 0.25rem; padding: 0 0.5rem;
+    border-top: 1px solid var(--border-subtle); background: var(--bg-raised);
+  }
+  [data-geomap-part="timebar"] > [data-geomap-part="play"] { min-width: 4rem; }
+  [data-geomap-part="timeline-track"] {
+    position: relative; flex: 1 1 auto; min-width: 8rem; height: 2.25rem; margin: 0 0.5rem;
+    cursor: pointer; touch-action: none; border-radius: var(--radius-sm);
+  }
+  [data-geomap-part="timeline-track"]:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  [data-geomap-part="histogram"] {
+    position: absolute; left: 0; right: 0; top: 0.25rem; bottom: 0.875rem;
+    display: flex; align-items: flex-end; gap: 1px; pointer-events: none;
+  }
+  [data-geomap-part="histogram"] > span { flex: 1 1 0; min-width: 0; background: var(--fg-muted); opacity: 0.28; border-radius: 1px 1px 0 0; }
+  [data-geomap-part="timeline-rail"] {
+    position: absolute; left: 0; right: 0; bottom: 0.375rem; height: 3px; border-radius: 9999px;
+    background: var(--border-subtle); pointer-events: none;
+  }
+  [data-geomap-part="timeline-rail"] > span { display: block; height: 100%; border-radius: inherit; background: var(--fg-muted); }
+  [data-geomap-part="timeline-cursor"] {
+    position: absolute; top: 0; bottom: 0.25rem; width: 2px; margin-left: -1px; background: var(--fg); pointer-events: none;
+  }
+  [data-geomap-part="timeline-cursor"]::after {
+    content: ""; position: absolute; left: 50%; bottom: -0.0625rem; width: 10px; height: 10px; margin-left: -5px;
+    border-radius: 9999px; background: var(--fg); box-shadow: 0 0 0 2px var(--bg-raised);
+  }
+  [data-geomap-part="timeline-preview"] {
+    position: absolute; bottom: calc(100% + 0.375rem); transform: translateX(-50%); padding: 0.125rem 0.375rem;
+    border-radius: var(--radius-sm); background: var(--fg); color: var(--bg-raised);
+    font-size: 0.6875rem; line-height: 1rem; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none;
+  }
+  [data-geomap-part="timeline-label"] {
+    flex: none; min-width: 7.5rem; font-size: 0.75rem; line-height: 1rem; font-weight: 500; color: var(--fg);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  [data-geomap-part="live-chip"] {
+    flex: none; display: inline-flex; align-items: center; gap: 0.375rem; padding: 0 0.5rem;
+    font-size: 0.75rem; line-height: 1rem; font-weight: 500; color: var(--fg);
+  }
+  /* Live is a state, so its dot takes the status colour (the only green on the bar). */
+  [data-geomap-part="live-dot"] { width: 6px; height: 6px; border-radius: 9999px; background: var(--tone-success-fg); }
+  [data-geomap-part="timebar"] > [data-geomap-part="range"] { flex: none; margin-left: auto; }
+  /* Under 64rem the range's dates leave the track too little room: two rows, in reading order (Play, speed,
+   * steps and the track; then the time, Live and the range), so the Tab order still reads left to right. */
+  @container geomap-frame (max-width: 64rem) {
+    [data-geomap-part="frame"][data-geomap-timebar] > * { --geomap-bar-h: 5.25rem; }
+    [data-geomap-part="timebar"] { flex-wrap: wrap; align-content: center; row-gap: 0.25rem; }
+    [data-geomap-part="timebar"]::after { content: ""; order: 1; flex-basis: 100%; height: 0; }
+    [data-geomap-part="timebar"] > [data-geomap-part="timeline-label"],
+    [data-geomap-part="timebar"] > [data-geomap-part="live-chip"],
+    [data-geomap-part="timebar"] > [data-geomap-part="to-live"],
+    [data-geomap-part="timebar"] > [data-geomap-part="range"] { order: 2; }
+    [data-geomap-part="timebar"] > [data-geomap-part="timeline-label"] { padding-left: 0.5rem; }
+  }
+  @media (forced-colors: active) {
+    [data-geomap-part="histogram"] > span, [data-geomap-part="timeline-rail"] > span, [data-geomap-part="timeline-cursor"],
+    [data-geomap-part="timeline-cursor"]::after, [data-geomap-part="live-dot"] { background: CanvasText; forced-color-adjust: none; }
+  }
+  /* A recorded track's place at the time shown, in the card: an estimate reads as one. */
+  [data-geomap-card="estimate"] { margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border-subtle); }
+  [data-geomap-card="estimate-head"] { margin: 0; font-size: 0.75rem; line-height: 1rem; font-weight: 600; color: var(--fg); }
+  [data-geomap-card="estimate"] [data-geomap-card="facts"] { margin-top: 0.25rem; }
+
+  /* The time control: Play, the step in words, the slider. */
+  [data-geomap="root"] [data-geomap-part="time"] {
+    display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;
+  }
+  [data-geomap="root"] [data-geomap-part="time"] > [data-slider] { flex: 1 1 auto; }
+  [data-geomap="root"] [data-geomap-part="time-label"] {
+    flex: none; min-width: 5.5rem; font-size: 0.8125rem; line-height: 1.25rem; font-weight: 500; color: var(--fg);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The key and the places with no location. */
+  [data-geomap-part="legend"] ul {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.875rem;
+    margin: 0.625rem 0 0; padding: 0; list-style: none; font-size: 0.75rem; line-height: 1rem; color: var(--fg-muted);
+  }
+  [data-geomap-part="legend"] li { display: inline-flex; align-items: center; gap: 0.375rem; }
+  [data-geomap-part="legend"] [data-legend-title] { font-weight: 600; color: var(--fg); }
+  [data-geomap-part="swatch"] { flex: none; border: 1px solid var(--border-strong); border-radius: 2px; }
+  [data-geomap-part="line-swatch"], [data-geomap-part="dot-swatch"] { flex: none; }
+  [data-geomap-part="heat-swatch"] { flex: none; border: 1px solid var(--border-subtle); border-radius: 2px; }
+  [data-geomap-part="legend"] [data-geomap-part="count"] { font-variant-numeric: tabular-nums; font-weight: 500; color: var(--fg); }
+  [data-geomap="root"] [data-geomap-part="unplaced"] { margin-top: 0.625rem; font-size: 0.75rem; line-height: 1rem; color: var(--fg-muted); }
+  [data-geomap="root"] [data-geomap-part="unplaced"] p { margin: 0 0 0.25rem; }
+  [data-geomap="root"] [data-geomap-part="unplaced"] ul { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; margin: 0; padding: 0; list-style: none; }
+  [data-geomap-part="live"] {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+
+  @media (forced-colors: active) {
+    [data-geomap-part="frame"], [data-geomap-part="swatch"], [data-geomap-part="heat-swatch"], [data-geomap-chip] { border-color: CanvasText; }
+    [data-geomap-part="pad"] button, [data-geomap-part="fullscreen"] { border: 1px solid ButtonText; }
+    [data-geomap-part="loading-bar"]::after { background: CanvasText; }
+    [data-geomap-pad="tilt"][aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+    [data-geomap-part="pad"] button, [data-geomap-part="fullscreen"] { color: ButtonText; }
+    [data-geomap-part="feature"][aria-pressed="true"] { box-shadow: none; outline: 2px solid Highlight; }
+    [data-geomap-part="card"], [data-geomap-chip="missing"], [data-geomap-part="find-field"], [data-geomap-part="find-results"], [data-geomap-part="key"] { border-color: CanvasText; }
+    [data-geomap-part="find-results"] li[data-active] { outline: 2px solid Highlight; outline-offset: -2px; }
+    [data-geomap-part="spot"] { border-color: Highlight; }
+  }
+}

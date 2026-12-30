@@ -1,0 +1,162 @@
+/* The toast stack (`ToastRegion`, `ToastList`): where it sits, how the toasts
+   in it stack, arrive and leave, and each kind's icon. Plain CSS on the
+   tokens. */
+
+/* The region. The width of a notifications flyout (360 px), so the two
+   things that tell you something are the same object. It never takes a
+   click; only the toasts in it do. Under 768 px (and as the base) it sits at
+   the top end, below the app bar: the bottom of a phone is its bar and a
+   form's submit. */
+.toast-region {
+  position: fixed;
+  z-index: 120;
+  top: calc(var(--header-height) + .5rem);
+  inset-inline-end: 1rem;
+  width: min(22.5rem, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+/* A desktop: one of six places, logical, so a right-to-left page mirrors
+   start and end. A top stack starts below the page heading's row and any
+   `data-toast-avoid` row (`--toast-top`, measured by ToastRegion), never
+   above the app bar once the heading scrolls away, with its side on the
+   heading's (`--toast-inset`). A bottom stack sits on the page gutter, clear
+   of the actions just under the heading, lifted above any
+   `data-toast-avoid-bottom` element across its side (`--toast-bottom`). */
+@media (min-width: 768px) {
+  .toast-region:is(.toast-region-top-start, .toast-region-top-center, .toast-region-top-end) {
+    top: max(var(--toast-top, 0px), calc(var(--header-height) + .5rem));
+    bottom: auto;
+  }
+  .toast-region:is(.toast-region-bottom-start, .toast-region-bottom-center, .toast-region-bottom-end) {
+    top: auto;
+    bottom: var(--toast-bottom, var(--page-gutter, 1rem));
+  }
+  .toast-region:is(.toast-region-top-start, .toast-region-bottom-start) {
+    inset-inline: var(--toast-inset, var(--page-gutter, 1rem)) auto;
+  }
+  .toast-region:is(.toast-region-top-end, .toast-region-bottom-end) {
+    inset-inline: auto var(--toast-inset, var(--page-gutter, 1rem));
+  }
+  .toast-region:is(.toast-region-top-center, .toast-region-bottom-center) {
+    inset-inline: 0;
+    margin-inline: auto;
+  }
+  /* An open SidePanel holds the right edge: a stack on that side moves clear of
+     it, so a failure raised by the form inside the drawer never covers that form.
+     A left drawer leaves the stack where it is. */
+  body:has([data-side-panel="md"]:not([data-side="left"])) .toast-region:is(.toast-region-top-end, .toast-region-bottom-end) {
+    inset-inline-end: calc(min(28rem, 100vw) + 1rem);
+  }
+  body:has([data-side-panel="lg"]:not([data-side="left"])) .toast-region:is(.toast-region-top-end, .toast-region-bottom-end) {
+    inset-inline-end: calc(min(42rem, 100vw) + 1rem);
+  }
+}
+
+/* A phone: the stack spans the very top, over the chrome, never under the page
+   heading where the page's own Retry and actions are. */
+@media (max-width: 640px) {
+  .toast-region { top: .5rem; inset-inline: .5rem; width: auto; }
+}
+
+/* A pinned stack (`stack`): the toasts overlap, the newest in front at the
+   edge. `ToastList` sets each one's offset, size and layer (`--toast-y`,
+   `--toast-s`, z-index) and the stack's height; this moves them there on the
+   move curve, so a new toast pushes the others back and a pointer or focus
+   spreads them out smoothly. A swipe adds `--toast-swipe-x`/`-y`. */
+.strata-toasts {
+  transition: height var(--duration-standard) var(--ease-move);
+}
+/* The region is fixed, which already holds the toasts; a list drawn
+   elsewhere holds them itself. */
+.strata-toasts:not(.toast-region) { position: relative; }
+.strata-toasts > [data-toast-id],
+.strata-toasts > [data-toast-leaving] {
+  position: absolute;
+  inset-inline: 0;
+  transform:
+    translate(var(--toast-swipe-x, 0px), calc(var(--toast-y, 0px) + var(--toast-swipe-y, 0px)))
+    scale(var(--toast-s, 1));
+  transition:
+    transform var(--duration-standard) var(--ease-move),
+    height var(--duration-standard) var(--ease-move),
+    opacity var(--duration-quick) var(--ease-move);
+}
+.strata-toasts[data-toast-stack="bottom"] > * { bottom: 0; transform-origin: 50% 100%; }
+.strata-toasts[data-toast-stack="top"] > * { top: 0; transform-origin: 50% 0; }
+/* A toast tucked behind the front one shows its edge only: its own content
+   fades so two sentences never sit on top of each other. */
+.strata-toasts > [data-toast-tucked] { overflow: hidden; }
+.strata-toasts > [data-toast-tucked] > * {
+  opacity: 0;
+  transition: opacity var(--duration-quick) var(--ease-exit);
+}
+.strata-toasts > [data-toast-id]:not([data-toast-tucked]) > * {
+  transition: opacity var(--duration-quick) var(--ease-enter);
+}
+/* Past the visible count: held, not drawn. */
+.strata-toasts > [data-toast-over] { opacity: 0; pointer-events: none; }
+/* Spread out, the gaps between toasts still count as the stack, so moving
+   from one toast to the next does not fold them back. */
+.strata-toasts[data-toast-spread="true"] > [data-toast-id]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 10px;
+  top: 100%;
+}
+.strata-toasts[data-toast-spread="true"] > [data-toast-id]::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 10px;
+  bottom: 100%;
+}
+/* Under the finger: no easing, it follows. */
+.strata-toasts > [data-toast-swiping] {
+  transition: none;
+  user-select: none;
+  cursor: grabbing;
+}
+
+/* Arrival and departure: from the stack's edge, back towards it, on the
+   enter curve in and one step faster on the exit curve out. `translate` and
+   `scale` are their own properties, so they add to the stack's placement. A
+   toast swiped away carries on the way it was going. The copy inside a
+   leaving one does not enter again. */
+.toast-region .toast { animation: toast-in var(--duration-standard) var(--ease-enter) both; }
+.toast-region .toast-leaving { pointer-events: none; animation: toast-out var(--duration-quick) var(--ease-exit) both; }
+.toast-region .toast-leaving .toast { animation: none; }
+@keyframes toast-in { from { opacity: 0; translate: var(--toast-from-x, 0) var(--toast-from-y, -6px); scale: .98; } }
+@keyframes toast-out { to { opacity: 0; translate: var(--toast-to-x, 0) var(--toast-to-y, -4px); scale: .98; } }
+.strata-toasts[data-toast-stack="top"] > * { --toast-from-y: -100%; --toast-to-y: -100%; }
+.strata-toasts[data-toast-stack="bottom"] > * { --toast-from-y: 100%; --toast-to-y: 100%; }
+.strata-toasts > [data-toast-swiped="right"] { --toast-to-x: 100%; --toast-to-y: 0; }
+.strata-toasts > [data-toast-swiped="left"] { --toast-to-x: -100%; --toast-to-y: 0; }
+.strata-toasts > [data-toast-swiped="up"] { --toast-to-y: -100%; }
+.strata-toasts > [data-toast-swiped="down"] { --toast-to-y: 100%; }
+
+/* Reduced motion: the toast simply appears, goes and takes its place. */
+@media (prefers-reduced-motion: reduce) {
+  .toast-region .toast, .toast-region .toast-leaving { animation: none; }
+  .strata-toasts, .strata-toasts > *, .strata-toasts > * > * { transition: none; }
+}
+
+/* The kind's icon, in its tone: success a tick, failure a warning circle,
+   info an "i", loading a spinner (it turns into the result), neutral the quiet
+   tick. Round, so a success's settle ring (`data-motion="settle"`) is a ring. */
+.strata-toast__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 9999px;
+  color: var(--fg-muted);
+}
+.strata-toast__icon > svg { width: 1rem; height: 1rem; }
+.strata-toast__icon--card { margin-top: .125rem; }
+.strata-toast__icon[data-tone="success"] { color: var(--tone-success-fg); }
+.strata-toast__icon[data-tone="failure"] { color: var(--tone-danger-fg); }
+.strata-toast__icon[data-tone="info"] { color: var(--tone-info-fg); }

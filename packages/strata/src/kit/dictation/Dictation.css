@@ -1,0 +1,53 @@
+/* Dictation: DictationButton (the mic and the take's pill in its place) and InsertedSpanChip (by the words put in).
+   Plain CSS on the tokens. Neutral throughout: the recording dot is the only red, amber is the clock near the cap,
+   and a failure is ink words with their actions, never a coloured box. */
+.strata-dict { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; gap: 2px; min-width: 0; height: 32px; }
+.strata-dict[data-size="sm"] { height: 28px; }
+/* A take's pill keeps the mic's footprint and grows to the left over what is beside it, so a long message never
+   pushes a toolbar onto a second row or moves the text under it. */
+.strata-dict:not([data-state="idle"]) { width: 32px; }
+.strata-dict[data-size="sm"]:not([data-state="idle"]) { width: 28px; }
+.strata-dict:not([data-state="idle"]) > .strata-dict__pill { position: absolute; right: 0; top: 0; z-index: 2; }
+/* Stop: a filled square, so it does not read as an empty checkbox. */
+.strata-dict__stop { width: 10px; height: 10px; fill: currentColor; stroke: none; }
+.strata-dict__pill {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 0; height: 32px; padding: 0 2px 0 10px;
+  border-radius: 9999px; background: var(--bg-raised); box-shadow: var(--shadow-float), inset 0 0 0 1px var(--border-subtle);
+  color: var(--fg); font-size: .8125rem; line-height: 1.25rem; white-space: nowrap;
+}
+.strata-dict[data-size="sm"] .strata-dict__pill { height: 28px; }
+/* A failure opens under the toolbar, at the mic's end (as the reason panel does): the sentence, then its buttons. */
+.strata-dict__spot { display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.strata-dict:not([data-state="idle"]) > .strata-dict__recover {
+  top: calc(100% + 6px); display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: max-content;
+  min-width: 16rem; max-width: 22rem; height: auto; padding: 10px 12px; border-radius: var(--radius-md); white-space: normal;
+}
+.strata-dict__recover-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.strata-dict__recover .strata-dict__text { overflow: visible; padding-top: 2px; }
+.strata-dict__recover-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.strata-dict__dot { width: 8px; height: 8px; border-radius: 9999px; background: var(--tone-danger-fg); flex: none; }
+.strata-dict__clock { color: var(--fg-muted); font-variant-numeric: tabular-nums; min-width: 2.25em; }
+.strata-dict__clock[data-near] { color: var(--tone-warning-fg); font-weight: 500; }
+.strata-dict__text { overflow: hidden; text-overflow: ellipsis; }
+.strata-dict__pill[data-state="requesting"] .strata-dict__text,
+.strata-dict__pill[data-state="preparing"] .strata-dict__text,
+.strata-dict__pill[data-state="finalizing"] .strata-dict__text,
+.strata-dict__pill[data-state="cleaning"] .strata-dict__text,
+.strata-dict__pill[data-state="processing"] .strata-dict__text,
+.strata-dict__pill[data-state="waiting"] .strata-dict__text { color: var(--fg-muted); }
+.strata-dict__device { display: inline-flex; flex: none; color: var(--fg-muted); }
+.strata-dict__device > svg { width: 14px; height: 14px; }
+.strata-dict__glyph { width: 14px; height: 14px; flex: none; color: var(--fg-muted); }
+.strata-dict__spinner { width: 14px; height: 14px; flex: none; color: var(--fg-muted); animation: spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .strata-dict__spinner { animation-duration: 3s; } }
+.strata-dict__panel { width: 18rem; }
+/* Off with something to do about it (a panel opens): the mic still reads as off. */
+.strata-dict[data-state="disabled"] button[aria-label="Dictate"] { color: var(--fg-muted); }
+.strata-dict__why { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 12px; }
+.strata-dict__reason { margin: 0; color: var(--fg); font-size: .8125rem; line-height: 1.25rem; }
+
+.strata-dict-chip {
+  position: fixed; z-index: 60; display: inline-flex; align-items: center; gap: 2px; padding: 2px 2px 2px 10px;
+  border-radius: var(--radius-md); background: var(--bg-raised); box-shadow: var(--shadow-float), inset 0 0 0 1px var(--border-subtle);
+  color: var(--fg); font-size: .8125rem; line-height: 1.25rem; white-space: nowrap;
+}

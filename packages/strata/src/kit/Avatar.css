@@ -1,0 +1,94 @@
+/* Avatar: a person (a circle), an agent for a person (a rounded square with the
+   person's initials as a badge), or nobody (a dashed circle). Tints come from the
+   chart hues, mixed into the surface so the initials stay ink on a pale ground
+   in both themes; the greens are left out (green means status). Plain CSS on the
+   tokens; no utility classes. */
+.strata-avatar {
+  --strata-avatar-size: 1.5rem;
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  width: var(--strata-avatar-size);
+  height: var(--strata-avatar-size);
+  vertical-align: middle;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--fg);
+}
+.strata-avatar[data-size="xs"] { --strata-avatar-size: 1rem; font-size: .5rem; }
+.strata-avatar[data-size="sm"] { --strata-avatar-size: 1.25rem; font-size: .5625rem; }
+.strata-avatar[data-size="md"] { --strata-avatar-size: 1.5rem; font-size: .625rem; }
+.strata-avatar[data-size="lg"] { --strata-avatar-size: 2rem; font-size: .75rem; }
+.strata-avatar[data-size="xl"] { --strata-avatar-size: 2.5rem; font-size: .875rem; }
+
+.strata-avatar__face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 9999px;
+  background-color: var(--strata-avatar-tint, var(--bg-sunken));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 8%, transparent);
+}
+.strata-avatar__img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.strata-avatar__initials { letter-spacing: .02em; user-select: none; }
+
+.strata-avatar__face[data-tint="0"] { --strata-avatar-tint: color-mix(in srgb, var(--chart-1) 18%, var(--bg-surface)); }
+.strata-avatar__face[data-tint="1"] { --strata-avatar-tint: color-mix(in srgb, var(--chart-2) 18%, var(--bg-surface)); }
+.strata-avatar__face[data-tint="2"] { --strata-avatar-tint: color-mix(in srgb, var(--chart-4) 18%, var(--bg-surface)); }
+.strata-avatar__face[data-tint="3"] { --strata-avatar-tint: color-mix(in srgb, var(--chart-5) 18%, var(--bg-surface)); }
+.strata-avatar__face[data-tint="4"] { --strata-avatar-tint: color-mix(in srgb, var(--chart-6) 18%, var(--bg-surface)); }
+.strata-avatar__face[data-tint="5"] { --strata-avatar-tint: color-mix(in srgb, var(--chart-7) 18%, var(--bg-surface)); }
+
+/* An agent: its own mark, square (not a person), with the person it acts for as a badge. */
+.strata-avatar__agent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 12%;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-sunken);
+  color: var(--fg-muted);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+}
+.strata-avatar__badge {
+  position: absolute;
+  right: -18%;
+  bottom: -18%;
+  width: 62%;
+  height: 62%;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 1.5px var(--bg-surface);
+  font-size: .45em;
+}
+.strata-avatar__badge .strata-avatar__face { font-size: inherit; }
+
+/* Nobody yet. */
+.strata-avatar[data-kind="empty"] {
+  border-radius: 9999px;
+  border: 1px dashed var(--border-strong);
+}
+
+/* A group: overlapping by an eighth, each ringed in the surface so the overlap
+   reads. An eighth plus the ring stays clear of the initials, which sit in the
+   middle two thirds of the face. Neighbours never share a tint (groupTints). */
+.strata-avatar-group { display: inline-flex; align-items: center; vertical-align: middle; }
+.strata-avatar-group > .strata-avatar { box-shadow: 0 0 0 2px var(--bg-surface); border-radius: 9999px; }
+.strata-avatar-group > .strata-avatar + .strata-avatar { margin-left: calc(var(--strata-avatar-size) * -0.125); }
+.strata-avatar__more {
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: var(--bg-sunken);
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (forced-colors: active) {
+  .strata-avatar__face, .strata-avatar__agent, .strata-avatar__more { border: 1px solid CanvasText; }
+}

@@ -1,0 +1,56 @@
+{
+  "layout": {
+    "$type": "dimension",
+    "$description": "One nav width for every navigation band that is not the rail.",
+    "nav-width": {
+      "$description": "Every navigation band that is not the rail",
+      "$value": {
+        "value": 13,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--nav-width"
+        }
+      }
+    }
+  },
+  "chart-height": {
+    "$type": "dimension",
+    "$description": "Plot heights: a chart's aspect is a token, not a number per screen.",
+    "sm": {
+      "$value": {
+        "value": 7.5,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--chart-h-sm"
+        }
+      }
+    },
+    "md": {
+      "$value": {
+        "value": 11,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--chart-h-md"
+        }
+      }
+    },
+    "lg": {
+      "$value": {
+        "value": 15,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "dev.iluisa": {
+          "css": "--chart-h-lg"
+        }
+      }
+    }
+  },
+  "$description": "Tier 3 — component tokens, only where a role is specific to one component family: the section-navigation width and the chart heights."
+}
