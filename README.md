@@ -20,6 +20,8 @@ export default function Buckets() {
 }
 ```
 
+The npm package is coming; until it is published, `npm install` will not find it. Build from this repository in the meantime.
+
 No Tailwind needed. Dark theme: add `class="dark"` to `<html>`.
 
 ## What is in it

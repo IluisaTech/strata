@@ -33,6 +33,8 @@ const textCharset = (): Plugin => ({
 });
 
 export default defineConfig({
+  // Relative addresses: the site serves from any folder (routes are in the hash).
+  base: './',
   plugins: [react(), textCharset()],
   server: { port: 5181, strictPort: true },
 });
