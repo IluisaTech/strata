@@ -1,0 +1,31 @@
+# Types, lint, tests and both builds. Every check runs; the job fails if any did.
+# The built documentation site and the package tarball are kept as artifacts.
+name: Checks
+on: [push, workflow_dispatch]
+push_branches: [main]
+
+jobs:
+  checks:
+    type: script
+    image: "${ILUISA_REPO_IMAGES}/mcr.microsoft.com/playwright:v1.63.0-noble@sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7"
+    timeout: 30m
+    resources: {cpu: 1350m, memory: 2816Mi}
+    cache: {key: npm-strata-v1, paths: [.cache/npm]}
+    artifacts:
+      paths: ["release/*"]
+    run: |
+      set -u
+      export npm_config_cache="$PWD/.cache/npm"
+      npm ci --no-audit --no-fund || exit 1
+      npm run build || exit 1
+      failed=""
+      npm run typecheck || failed="$failed typecheck"
+      npm test || failed="$failed tests"
+      npm run typecheck -w @iluisa/strata-site || failed="$failed site-typecheck"
+      npm test -w @iluisa/strata-site || failed="$failed site-tests"
+      npm run lint || failed="$failed lint"
+      mkdir -p release
+      npm run build -w @iluisa/strata-site && tar -C site/dist -czf release/site.tar.gz . || failed="$failed site-build"
+      npm pack -w @iluisa/strata --ignore-scripts --pack-destination "$PWD/release" || failed="$failed pack"
+      echo "failed:${failed:- none}"
+      test -z "$failed"
