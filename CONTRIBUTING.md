@@ -2,7 +2,7 @@
 
 Bug reports and small fixes are welcome. For a new component or a change to the public API, open an issue first.
 
-A pull request is reviewed by a maintainer. Tests run on GitHub, for a first contribution after a maintainer approves the run. By contributing you agree that your work is licensed under Apache-2.0 (section 5 of the License).
+A pull request is reviewed by a maintainer. Checks do not run on outside pull requests by themselves, so run them yourself and say in the description what you ran. By contributing you agree that your work is licensed under Apache-2.0 (section 5 of the License).
 
 ## Develop
 
